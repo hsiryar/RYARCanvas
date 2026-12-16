@@ -1,0 +1,11 @@
+{
+  "name": "ryar-craft",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node ../scripts/serve.mjs",
+    "build": "node ../scripts/assemble-site.mjs",
+    "preview": "node ../scripts/serve.mjs"
+  }
+}
