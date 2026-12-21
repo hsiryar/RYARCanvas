@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Color Palette Generator — Palette from Image &amp; Contrast | RYAR Design Bench</title>
+  <meta name="description" content="Generate aesthetic color palettes online or extract dominant schemes directly from images. Includes WCAG contrast checks, swatch locks, and CSS/Tailwind exports.">
+  <link rel="canonical" href="https://ryarcanvas.online/designbench/tools/color-palette-generator/">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ryarcanvas.online/designbench/tools/color-palette-generator/">
+  <meta property="og:title" content="Color Palette Generator — Palette from Image &amp; Contrast | RYAR Design Bench">
+  <meta property="og:description" content="Extract palettes from images or generate complementary color schemes. Features WCAG AA/AAA contrast testing, swatch locking, and PNG export cards.">
+  <meta property="og:image" content="https://ryarcanvas.online/designbench/assets/img/og/color-palette-generator.png">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:url" content="https://ryarcanvas.online/designbench/tools/color-palette-generator/">
+  <meta name="twitter:title" content="Color Palette Generator — Palette from Image &amp; Contrast | RYAR Design Bench">
+  <meta name="twitter:description" content="Extract palettes from images or generate complementary color schemes. Features WCAG AA/AAA contrast testing, swatch locking, and PNG export cards.">
+  <meta name="twitter:image" content="https://ryarcanvas.online/designbench/assets/img/og/color-palette-generator.png">
+
+  <!-- Favicons -->
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon-64.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="/assets/favicon-512.png">
+  <link rel="shortcut icon" type="image/x-icon" href="/assets/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta name="theme-color" content="#315fe8">
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+  <link rel="stylesheet" href="../../assets/css/tool.css">
+
+  <!-- Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "name": "RYAR Design Bench",
+        "url": "https://ryarcanvas.online/designbench",
+        "logo": "https://ryarcanvas.online/designbench/assets/img/logo.svg",
+        "sameAs": [
+          "https://ryarcanvas.online/",
+          "https://www.instagram.com/ryarcanvas/"
+        ]
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "RYAR Design Bench Color Palette Generator",
+        "applicationCategory": "DesignApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript",
+        "url": "https://ryarcanvas.online/designbench/tools/color-palette-generator/",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "featureList": [
+          "Automatic color extraction from photos using k-means clustering",
+          "Harmonic generators: complementary, analogous, triadic, and monochromatic",
+          "Built-in WCAG 2.1 AA and AAA accessibility contrast checker",
+          "Swatch locking with instant Spacebar shuffle",
+          "Export to CSS variables, JSON, Tailwind config, and PNG card"
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://ryarcanvas.online/designbench/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Tools",
+            "item": "https://ryarcanvas.online/designbench/#tool-directory"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Color Palette Generator",
+            "item": "https://ryarcanvas.online/designbench/tools/color-palette-generator/"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How does the image color palette extraction work?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "When you upload an image, RYAR Design Bench renders it to an offscreen HTML5 Canvas, samples pixels across luminance buckets, and performs k-means color quantization to calculate the most visually dominant and balanced tones."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is the WCAG contrast score test?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The Web Content Accessibility Guidelines (WCAG) require minimum contrast ratios between text and background colors: 4.5:1 for regular text (AA) and 3:1 for large text. RYAR Design Bench calculates the relative luminance and tests pairs in real-time."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I lock specific colors while shuffling?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes! Click the lock icon on any swatch card. When you press the Shuffle button or hit the Spacebar key, locked colors will remain fixed while the rest generate new harmonic hues."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I process multiple files at once?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes — up to 5 per batch. You can drop or select up to 5 photos simultaneously. RYAR Design Bench extracts harmonic color palettes from each image sequentially and lets you download individual palette cards or bundle all PNG cards into a ZIP archive."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+    <link rel="stylesheet" href="../../../assets/brand.css">
+</head>
+<body data-ryar-tool="designbench">
+
+  <!-- Site Header -->
+  <header class="site-header"><div class="container header-inner">
+  <a class="brand-link" href="../../" aria-label="RYAR Design Bench home"><span class="tool-monogram" aria-hidden="true">RC</span><span class="tool-wordmark">RYAR <strong>Design Bench</strong></span></a>
+  <nav aria-label="Main Navigation"><ul class="nav-links">
+    <li><a class="nav-link" href="../../../">Home</a></li>
+    <li class="nav-item"><a class="nav-link active" href="../../tools/image-compressor/" aria-haspopup="true">Tools <span aria-hidden="true">▾</span></a><ul class="nav-dropdown" aria-label="All tools"><li><a class="dropdown-link" href="../../tools/image-compressor/"><span class="dropdown-icon">🗜</span>Image Compressor</a></li><li><a class="dropdown-link" href="../../tools/image-resizer/"><span class="dropdown-icon">📐</span>Image Resizer</a></li><li><a class="dropdown-link" href="../../tools/image-converter/"><span class="dropdown-icon">🔄</span>Image Converter</a></li><li><a class="dropdown-link" href="../../tools/favicon-generator/"><span class="dropdown-icon">⭐</span>Favicon Generator</a></li><li><a class="dropdown-link" href="../../tools/css-gradient-generator/"><span class="dropdown-icon">🌈</span>CSS Gradient Generator</a></li><li><a class="dropdown-link" href="../../tools/color-palette-generator/"><span class="dropdown-icon">🎨</span>Color Palette Generator</a></li><li><a class="dropdown-link" href="../../tools/svg-cleaner/"><span class="dropdown-icon">⚡</span>SVG Cleaner & Optimizer</a></li></ul></li>
+    <li><a class="nav-link" href="../../about/">About</a></li>
+    <li><a class="nav-link" href="../../contact/">Contact</a></li>
+    <li><a class="nav-link" href="../../../craft/">RYAR Craft</a></li>
+    </ul></nav>
+  <div class="header-actions"><button class="theme-toggle-btn" type="button" aria-label="Toggle dark/light theme"><svg class="theme-icon-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.4 1.4m12.8 12.8 1.4 1.4M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg><svg class="theme-icon-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg></button><button class="mobile-nav-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false">☰</button></div>
+</div></header>
+
+  <main class="container" style="padding-top: 28px;">
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb-trail" aria-label="Breadcrumb">
+      <a href="../../">Home</a>
+      <span class="breadcrumb-separator">›</span>
+      <a href="../../#tool-directory">Tools</a>
+      <span class="breadcrumb-separator">›</span>
+      <span aria-current="page">Color Palette Generator</span>
+    </nav>
+
+    <!-- Header Block -->
+    <div class="tool-header-block">
+      <div class="tool-trust-pill">
+        <svg class="tool-trust-icon" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+        All processing happens locally in your browser — your files are never uploaded.
+      </div>
+      <h1 class="tool-page-title">Color Palette Generator — Extract from Image &amp; Check Contrast</h1>
+      <p class="tool-page-lead">
+        Generate harmonious palettes or extract dominant hex codes directly from uploaded photos. Check WCAG AA/AAA accessibility contrast ratios and export to CSS, Tailwind, JSON, or PNG cards.
+      </p>
+    </div>
+
+    <!-- Tool Main Layout Grid -->
+    <div class="tool-layout">
+      <!-- Main Column -->
+      <div class="tool-main-col">
+        <!-- Interactive Palette Swatches Row -->
+        <div class="tool-card-box">
+          <div class="action-bar">
+            <div class="action-bar-title">Interactive Swatches</div>
+            <div style="display: flex; gap: 8px;">
+              <button type="button" class="btn btn-secondary btn-sm" id="shuffle-palette-btn">
+                🔀 Shuffle (Spacebar)
+              </button>
+            </div>
+          </div>
+
+          <div id="palette-swatches-container" class="palette-row"></div>
+
+          <div style="font-size: 0.82rem; color: var(--text-muted); text-align: center;">
+            💡 Tip: Click 🔒 to lock swatches you love, then press <strong>Spacebar</strong> to generate matching variations.
+          </div>
+        </div>
+
+        <!-- Palette Builder Controls -->
+        <div class="tool-card-box">
+          <div class="action-bar">
+            <div class="action-bar-title">Harmonies &amp; Image Extractor</div>
+          </div>
+
+          <div class="controls-grid">
+            <div class="form-group">
+              <label class="form-label" for="harmony-mode">Color Harmony</label>
+              <select id="harmony-mode" class="form-select">
+                <option value="complementary">Complementary</option>
+                <option value="analogous">Analogous</option>
+                <option value="triadic">Triadic</option>
+                <option value="tetradic">Tetradic</option>
+                <option value="monochromatic">Monochromatic</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="base-color-picker">Base Color</label>
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <input type="color" id="base-color-picker" value="#6366F1" style="height: 38px; width: 50px; padding: 2px; border-radius: 6px; border: 1px solid var(--border); cursor: pointer;">
+                <span style="font-family: var(--font-mono); font-size: 0.9rem; font-weight: 600;">Pick Base</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="color-count-slider">
+                <span>Number of Swatches</span>
+                <span class="form-label-val" id="color-count-val">5</span>
+              </label>
+              <input type="range" id="color-count-slider" class="form-range" min="3" max="10" value="5">
+            </div>
+          </div>
+
+          <!-- Dropzone for image extraction -->
+          <div style="margin-top: 20px;">
+            <div class="dropzone" id="palette-dropzone" tabindex="0" role="button" aria-label="Upload photos to extract color palettes" style="padding: 24px 16px;">
+              <span class="batch-counter-pill" id="batch-counter">0 of 5 files</span>
+              <div class="batch-progress-container" id="batch-progress-container" style="display: none;">
+                <div class="batch-progress-bar" id="batch-progress-bar"></div>
+              </div>
+              <svg class="dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width: 36px; height: 36px; margin-bottom: 8px;">
+                <circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 10 10 0 0 0 10-10"/>
+              </svg>
+              <div class="dropzone-title" style="font-size: 1rem;">Or Extract Palette From Image</div>
+              <div class="dropzone-subtitle" style="font-size: 0.85rem; margin-bottom: 4px;">Upload up to 5 photos to sample dominant colors via local k-means clustering · Paste with Ctrl+V</div>
+              <div class="dropzone-formats">Pure Client-Side · No Server Upload · Max 5 Files</div>
+              <input type="file" id="palette-file-input" class="hidden-file-input" multiple accept="image/*">
+            </div>
+          </div>
+        </div>
+
+        <!-- Batch Images Palette View -->
+        <div id="batch-toolbar" class="tool-card-box" style="display: none; flex-direction: column;">
+          <div class="action-bar" style="border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 12px;">
+            <div class="action-bar-title">Batch Extracted Palettes (Select an image to load swatches)</div>
+            <div style="display: flex; gap: 10px;">
+              <button type="button" class="btn btn-secondary btn-sm" id="clear-all-btn">Clear All</button>
+              <button type="button" class="btn btn-primary btn-sm" id="download-all-btn">Download All Cards</button>
+            </div>
+          </div>
+          <div class="file-list" id="file-list"></div>
+        </div>
+
+        <!-- WCAG Contrast Accessibility Checker -->
+        <div class="tool-card-box">
+          <div class="action-bar">
+            <div class="action-bar-title">WCAG 2.1 Contrast Ratio Inspector</div>
+          </div>
+
+          <div class="controls-grid" style="align-items: center;">
+            <div class="form-group">
+              <label class="form-label" for="contrast-swatch-1">Foreground Color</label>
+              <select id="contrast-swatch-1" class="form-select"></select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="contrast-swatch-2">Background Color</label>
+              <select id="contrast-swatch-2" class="form-select"></select>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <span style="font-size: 0.8rem; text-transform: uppercase; color: var(--text-dim); font-weight: 600;">Contrast Ratio</span>
+              <div id="contrast-ratio-val" style="font-size: 1.4rem; font-weight: 800; font-family: var(--font-mono); color: var(--text);">4.5:1</div>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 14px; margin-top: 14px; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="font-size: 0.85rem; font-weight: 500;">Normal Text (AA 4.5:1):</span>
+              <span id="contrast-badge-normal" class="file-badge-saved">PASS (AA)</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="font-size: 0.85rem; font-weight: 500;">Large Text &amp; UI (AAA 3.0:1):</span>
+              <span id="contrast-badge-large" class="file-badge-saved">PASS (Large/AAA)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Export Actions Bar -->
+        <div class="tool-card-box">
+          <div class="action-bar">
+            <div class="action-bar-title">Export Color Palette</div>
+          </div>
+
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" id="export-css-vars-btn">Copy CSS Variables</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="export-json-btn">Copy JSON</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="export-tailwind-btn">Copy Tailwind Config</button>
+            <button type="button" class="btn btn-primary btn-sm" id="download-palette-card-btn">Download Palette Card PNG</button>
+          </div>
+        </div>
+
+        <aside class="ad-slot ad-slot--468x60" data-ryar-ad-slot="468x60" aria-label="Advertisement"><span class="ad-label">Advertisement</span><div class="ryar-ad-target" data-ryar-ad-target></div><button type="button" class="ryar-ad-consent" data-ryar-ad-consent>Enable ads</button></aside>
+
+        <!-- How It Works (3 Steps) -->
+        <section class="how-it-works-section">
+          <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 8px;">How to Build and Extract Color Schemes</h2>
+          <div class="steps-3grid">
+            <div class="step-card">
+              <div class="step-num">1</div>
+              <h3>Sample Image or Pick Harmony</h3>
+              <p>Upload a photograph to sample authentic color clusters, or select a color harmony algorithm based on color wheel theory.</p>
+            </div>
+            <div class="step-card">
+              <div class="step-num">2</div>
+              <h3>Lock &amp; Refine Swatches</h3>
+              <p>Lock the swatches you want to preserve and hit Spacebar or Shuffle to generate coordinated accent variations.</p>
+            </div>
+            <div class="step-card">
+              <div class="step-num">3</div>
+              <h3>Verify Contrast &amp; Export</h3>
+              <p>Audit readability using the real-time WCAG 2.1 AA/AAA contrast checker, then export code directly to CSS or download a high-res PNG palette presentation card.</p>
+            </div>
+          </div>
+        </section>
+
+        <aside class="ad-slot ad-slot--native" data-ryar-ad-slot="native" aria-label="Advertisement"><span class="ad-label">Advertisement</span><div class="ryar-ad-target" data-ryar-ad-target></div><button type="button" class="ryar-ad-consent" data-ryar-ad-consent>Enable ads</button></aside>
+
+        <!-- What Makes RYAR Design Bench Different -->
+        <section class="difference-section">
+          <div class="diff-content">
+            <h2>Professional Color Tools Built for Engineers</h2>
+            <p>
+              Unlike basic palette pickers that give you static screenshots, RYAR Design Bench provides developers with production-ready tokens: CSS custom properties, Tailwind theme configs, RGB/HSL conversions, and mathematical WCAG luminance checks.
+            </p>
+            <p>
+              When sampling uploaded brand photography or user avatars, your images are parsed in your browser's private memory—giving you complete peace of mind when handling unreleased client visuals.
+            </p>
+          </div>
+        </section>
+
+        <!-- FAQ Section -->
+        <section class="faq-section" style="border-top: none;">
+          <h2 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 8px; text-align: center;">Frequently Asked Questions</h2>
+          <div class="faq-list">
+            <div class="faq-item">
+              <button class="faq-question" type="button" aria-expanded="false">
+                <span>How does the image color palette extraction work?</span>
+                <span class="faq-chevron">▾</span>
+              </button>
+              <div class="faq-answer">
+                When you upload an image, RYAR Design Bench renders it to an offscreen HTML5 Canvas, samples pixels across luminance buckets, and performs k-means color quantization to calculate the most visually dominant and balanced tones.
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button class="faq-question" type="button" aria-expanded="false">
+                <span>What is the WCAG contrast score test?</span>
+                <span class="faq-chevron">▾</span>
+              </button>
+              <div class="faq-answer">
+                The Web Content Accessibility Guidelines (WCAG) require minimum contrast ratios between text and background colors: 4.5:1 for regular text (AA) and 3:1 for large text. RYAR Design Bench calculates the relative luminance and tests pairs in real-time.
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button class="faq-question" type="button" aria-expanded="false">
+                <span>Can I lock specific colors while shuffling?</span>
+                <span class="faq-chevron">▾</span>
+              </button>
+              <div class="faq-answer">
+                Yes! Click the lock icon on any swatch card. When you press the Shuffle button or hit the Spacebar key, locked colors will remain fixed while the rest generate new harmonic hues.
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button class="faq-question" type="button" aria-expanded="false">
+                <span>Can I process multiple files at once?</span>
+                <span class="faq-chevron">▾</span>
+              </button>
+              <div class="faq-answer">
+                Yes — up to 5 per batch. You can drop or select up to 5 images into the image extractor. RYAR Design Bench quantizes each image sequentially, lets you preview and edit each palette, and allows downloading individual cards or bundling all generated PNG palette cards into a ZIP archive.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Related Tools -->
+        <section class="related-tools-section">
+          <h2 style="font-size: 1.3rem; font-weight: 700;">Explore Related Tools</h2>
+          <div class="related-grid">
+            <article class="tool-card">
+              <div class="tool-card-icon-wrap">🌈</div>
+              <h3 class="tool-card-title" style="font-size: 1.1rem;">CSS Gradient Generator</h3>
+              <p class="tool-card-desc">Blend your palette colors into linear, radial, and conic gradients.</p>
+              <a href="../../tools/css-gradient-generator/" class="tool-card-cta">Open Gradient Tool →</a>
+            </article>
+
+            <article class="tool-card">
+              <div class="tool-card-icon-wrap">⚡</div>
+              <h3 class="tool-card-title" style="font-size: 1.1rem;">SVG Optimizer</h3>
+              <p class="tool-card-desc">Clean up SVG vector paths and optimize asset file sizes.</p>
+              <a href="../../tools/svg-cleaner/" class="tool-card-cta">Open SVG Cleaner →</a>
+            </article>
+
+            <article class="tool-card">
+              <div class="tool-card-icon-wrap">⭐</div>
+              <h3 class="tool-card-title" style="font-size: 1.1rem;">Favicon Generator</h3>
+              <p class="tool-card-desc">Turn your brand palette colors into website icons.</p>
+              <a href="../../tools/favicon-generator/" class="tool-card-cta">Open Favicon Generator →</a>
+            </article>
+          </div>
+        </section>
+      </div>
+
+      <!-- Sidebar Column -->
+      <aside class="tool-sidebar-col" aria-label="Sidebar Advertisements &amp; Resources">
+        <div class="ad-slot ad-slot--300x250" data-ryar-ad-slot="300x250" aria-label="Advertisement"><span class="ad-label">Advertisement</span><div class="ryar-ad-target" data-ryar-ad-target></div><button type="button" class="ryar-ad-consent" data-ryar-ad-consent>Enable ads</button></div>
+
+        <div class="ryar-ad-smartlink-slot" data-ryar-ad-slot="smartlink" aria-label="Sponsored link"><span class="ad-label">Sponsored link</span><div class="ryar-ad-target" data-ryar-ad-target></div><button type="button" class="ryar-ad-consent" data-ryar-ad-consent>Enable ads</button></div>
+
+        <div class="ad-slot ad-slot--160x300" data-ryar-ad-slot="160x300" aria-label="Advertisement"><span class="ad-label">Advertisement</span><div class="ryar-ad-target" data-ryar-ad-target></div><button type="button" class="ryar-ad-consent" data-ryar-ad-consent>Enable ads</button></div>
+      <aside class="ad-slot ad-slot--160x600" data-ryar-ad-slot="160x600" aria-label="Advertisement"><span class="ad-label">Advertisement</span><div class="ryar-ad-target" data-ryar-ad-target></div><button type="button" class="ryar-ad-consent" data-ryar-ad-consent>Enable ads</button></aside>
+      </aside>
+    </div>
+
+    <div style="display: flex; justify-content: center; margin: 32px 0;">
+      <aside class="ad-slot ad-slot--728x90" data-ryar-ad-slot="728x90" aria-label="Advertisement"><span class="ad-label">Advertisement</span><div class="ryar-ad-target" data-ryar-ad-target></div><button type="button" class="ryar-ad-consent" data-ryar-ad-consent>Enable ads</button></aside>
+    </div>
+  </main>
+
+  <!-- Site Footer -->
+  <footer class="site-footer"><div class="container footer-grid">
+  <div class="footer-col"><a class="brand-link" href="../../" aria-label="RYAR Design Bench home"><span class="tool-monogram" aria-hidden="true">RC</span><span class="tool-wordmark">RYAR <strong>Design Bench</strong></span></a><p class="footer-desc">Free, privacy-first design tools that run entirely in your browser. No cloud uploads, no logins, no paywalls.</p><a class="footer-link" href="../../../">Back to RYAR Canvas</a></div>
+  <div class="footer-col"><h4>Creative Tools</h4><ul class="footer-links"><li><a class="footer-link" href="../../tools/image-compressor/">Image Compressor</a></li><li><a class="footer-link" href="../../tools/image-resizer/">Image Resizer</a></li><li><a class="footer-link" href="../../tools/image-converter/">Image Converter</a></li><li><a class="footer-link" href="../../tools/favicon-generator/">Favicon Generator</a></li><li><a class="footer-link" href="../../tools/css-gradient-generator/">CSS Gradient Generator</a></li><li><a class="footer-link" href="../../tools/color-palette-generator/">Color Palette Generator</a></li><li><a class="footer-link" href="../../tools/svg-cleaner/">SVG Cleaner & Optimizer</a></li></ul></div>
+  <div class="footer-col"><h4>Company</h4><ul class="footer-links"><li><a class="footer-link" href="../../../">Home</a></li><li><a class="footer-link" href="../../about/">About</a></li><li><a class="footer-link" href="../../contact/">Contact</a></li><li><a class="footer-link" href="../../privacy-policy/">Privacy Policy</a></li><li><a class="footer-link" href="../../terms/">Terms of Service</a></li></ul></div>
+  <div class="footer-col"><h4>RYAR Platforms</h4><ul class="footer-links"><li><a class="footer-link" href="../../">RYAR Design Bench</a></li><li><a class="footer-link" href="../../../craft/">RYAR Craft</a></li></ul></div>
+</div><div class="container footer-bottom"><p>© <span id="year">2026</span> RYAR Canvas. All rights reserved.</p><p>Built with care. All processing stays in your browser.</p></div><div class="ryar-ad-preferences"><span>Advertising preferences</span><button type="button" class="ryar-ad-consent" data-ryar-ad-consent data-ryar-ad-global-control>Enable ads</button></div></footer>
+
+  <div class="mobile-sticky-ad" data-ryar-ad-slot="320x50" aria-label="Mobile advertisement"><div class="mobile-ad-header"><span class="mobile-ad-label">Advertisement</span><button type="button" class="mobile-ad-dismiss" aria-label="Dismiss banner">✕ Close</button></div><div class="ryar-ad-target" data-ryar-ad-target></div><button type="button" class="ryar-ad-consent" data-ryar-ad-consent>Enable ads</button></div>
+
+  <!-- Shared App JS + Tool JS -->
+  <script type="module" src="../../assets/js/app.js"></script>
+  <script type="module" src="../../assets/js/tools/color-palette-generator.js"></script>
+
+    <script defer src="../../../assets/ads.js"></script>
+</body>
+</html>
