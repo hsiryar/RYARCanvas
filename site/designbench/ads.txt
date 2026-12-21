@@ -1,0 +1,2 @@
+# Advertising declarations for RYAR Design Bench.
+# No unverified publisher IDs are published.
