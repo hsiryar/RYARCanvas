@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-Sitemap: https://ryarcanvas.online/sitemap.xml
-Sitemap: https://ryarcanvas.online/designbench/sitemap.xml
