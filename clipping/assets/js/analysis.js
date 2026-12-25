@@ -1,78 +1,131 @@
 // =============================================================
 // RYAR Clipping — Smart AI analysis
-// 1) In-browser transcription (Whisper via Transformers.js)
-// 2) Clip detection (silence/speech segmentation)
+// 1) Audio decode to 16 kHz mono (chunked, memory-light)
+// 2) In-browser transcription (Whisper via Transformers.js) run in a
+//    dedicated Web Worker, so the page never freezes while it works
 // 3) Viral score + metadata (rule-based / heuristic)
-// All free, all client-side.
+// All free, all client-side. Clip suggestions live in suggest.js.
 // =============================================================
 import { LIBS, ASR_MODEL, CLIP } from './config.js';
-import { autoEmojis, romanizeUrdu, romanizeHindi, EMOJI_MAP, getLang } from './i18n.js';
+import { romanizeUrdu, romanizeHindi, getLang, EMOJI_MAP } from './i18n.js';
 
-let _transcriber = null;
+const TARGET_RATE = 16000;
+const tick = () => new Promise(r => setTimeout(r, 0));
 
-// Decode any media file's audio track -> mono Float32Array @16kHz.
-export async function extractAudio(arrayBuffer) {
+// Decode a media file's audio track -> mono Float32Array @16 kHz.
+// `durationSec` lets us decode directly at 16 kHz (no full-rate copy).
+export async function extractAudio(arrayBuffer, durationSec = 0) {
+  const AOC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  if (AOC && durationSec > 0) {
+    try {
+      const ctx = new AOC(1, Math.ceil(durationSec * TARGET_RATE), TARGET_RATE);
+      const buf = await ctx.decodeAudioData(arrayBuffer.slice(0));
+      return await downmix(buf);
+    } catch (e) {
+      console.warn('16 kHz decode unavailable, using fallback decoder:', e);
+    }
+  }
   const AC = new (window.AudioContext || window.webkitAudioContext)();
-  const buf = await AC.decodeAudioData(arrayBuffer.slice(0));
-  const sr = buf.sampleRate;
-  const ch = buf.numberOfChannels > 1 ? mixDown(buf) : buf.getChannelData(0);
-  const target = 16000;
-  const ratio = sr / target;
-  const len = Math.floor(ch.length / ratio);
-  const out = new Float32Array(len);
-  for (let i = 0; i < len; i++) out[i] = ch[Math.floor(i * ratio)];
-  AC.close();
+  try {
+    const buf = await AC.decodeAudioData(arrayBuffer.slice(0));
+    return await downmix(buf);
+  } finally {
+    AC.close();
+  }
+}
+
+// Mix to mono and resample to 16 kHz in small slices, yielding between
+// slices so the UI keeps painting during long files.
+async function downmix(buf) {
+  const chans = [];
+  for (let c = 0; c < buf.numberOfChannels; c++) chans.push(buf.getChannelData(c));
+  const len = buf.length;
+  const ratio = buf.sampleRate / TARGET_RATE;
+  const outLen = Math.floor(len / ratio);
+  const out = new Float32Array(outLen);
+  const SLICE = 1 << 18;
+  for (let o = 0; o < outLen; o += SLICE) {
+    const end = Math.min(outLen, o + SLICE);
+    for (let i = o; i < end; i++) {
+      const src = Math.floor(i * ratio);
+      let v = 0;
+      for (let c = 0; c < chans.length; c++) v += chans[c][src];
+      out[i] = v / chans.length;
+    }
+    await tick();
+  }
   return out;
 }
 
-function mixDown(buf) {
-  const a = buf.getChannelData(0), b = buf.getChannelData(1);
-  const out = new Float32Array(a.length);
-  for (let i = 0; i < a.length; i++) out[i] = (a[i] + b[i]) / 2;
-  return out;
+// ---------------------------------------------------------------
+// Speech-to-text worker client
+// ---------------------------------------------------------------
+let _worker = null;
+let _loaded = false;
+let _seq = 0;
+const _pending = new Map();
+
+function failAll(err) {
+  for (const p of _pending.values()) p.reject(err);
+  _pending.clear();
+}
+
+function getWorker() {
+  if (_worker) return _worker;
+  const w = new Worker(new URL('./asr-worker.js', import.meta.url), { type: 'module' });
+  w.onmessage = (e) => {
+    const { type, id } = e.data || {};
+    const p = _pending.get(id);
+    if (!p) return;
+    if (type === 'progress') { if (p.onProgress) p.onProgress(e.data.p); return; }
+    _pending.delete(id);
+    if (type === 'error') p.reject(new Error(e.data.message || 'Transcription failed'));
+    else p.resolve(e.data);
+  };
+  w.onerror = (e) => {
+    failAll(new Error(e.message || 'Speech worker crashed'));
+    cancelTranscription();
+  };
+  _worker = w;
+  return w;
+}
+
+function call(msg, transfer = [], onProgress = null) {
+  const w = getWorker();
+  const id = ++_seq;
+  return new Promise((resolve, reject) => {
+    _pending.set(id, { resolve, reject, onProgress });
+    w.postMessage({ ...msg, id }, transfer);
+  });
+}
+
+// Stop any running analysis right away (cancel button / new upload).
+export function cancelTranscription() {
+  if (_worker) { _worker.terminate(); _worker = null; }
+  _loaded = false;
+  const err = new Error('Analysis cancelled');
+  err.name = 'AbortError';
+  failAll(err);
 }
 
 export async function loadTranscriber(onProgress) {
-  if (_transcriber) return _transcriber;
-  const { pipeline, env } = await import(/* @vite-ignore */ `${LIBS.transformers}/dist/transformers.js`);
-  env.allowLocalModels = false;
-  env.useBrowserCache = true;
-  let device = 'wasm';
-  try {
-    // navigator.gpu alone is not enough (headless/VM browsers may
-    // expose the API without a usable adapter) — verify one first.
-    if (navigator.gpu && await navigator.gpu.requestAdapter()) device = 'webgpu';
-  } catch (_) {}
-  const make = (dev) => pipeline('automatic-speech-recognition', ASR_MODEL, {
-    device: dev, dtype: dev === 'webgpu' ? 'fp32' : 'q8',
-    progress_callback: (p) => onProgress && onProgress(p),
-  });
-  try { _transcriber = await make(device); }
-  catch (e) {
-    if (device === 'webgpu') { console.warn('WebGPU ASR failed, falling back to WASM:', e); _transcriber = await make('wasm'); }
-    else throw e;
-  }
-  return _transcriber;
+  if (_loaded) return;
+  await call({ type: 'load', transformersUrl: `${LIBS.transformers}/dist/transformers.js`, model: ASR_MODEL }, [], onProgress);
+  _loaded = true;
 }
 
-// lang: app language code from i18n.js (en, ur, hi, roman-ur, roman-hi, ar, ...).
-// Roman variants transcribe with the base-script model, then romanise.
+// lang: app language code from i18n.js. Roman variants transcribe with
+// the base-script model, then get romanised here on the main thread.
 export async function transcribe(audioF32, lang, onProgress) {
-  const transcriber = await loadTranscriber(onProgress);
+  await loadTranscriber(onProgress);
   const entry = getLang(lang);
-  const run = (useLang) => transcriber(audioF32, {
-    ...(useLang ? { language: entry.whisper } : {}),
-    task: 'transcribe',
-    return_timestamps: 'word', chunk_length_s: 30, stride_length_s: 5,
-  });
-  let out;
-  try { out = await run(true); }
-  catch (e) { console.warn('Whisper language failed, auto-detecting instead:', e); out = await run(false); }
+  const res = await call({ type: 'transcribe', audio: audioF32, whisperLang: entry.whisper },
+    [audioF32.buffer]);
+  const out = res.out || { text: '', chunks: [] };
   let words = [];
   for (const chunk of out.chunks || []) {
     const cText = chunk.text || '';
     const [s, e] = chunk.timestamp || [0, 0];
-    // Whisper word timestamps may be nested when return_timestamps:'word'
     if (chunk.timestamps) {
       for (const wt of chunk.timestamps) {
         words.push({ word: wt.text, start: wt.timestamp[0], end: wt.timestamp[1] });
@@ -87,55 +140,6 @@ export async function transcribe(audioF32, lang, onProgress) {
   if (entry.roman === 'ur') { text = romanizeUrdu(text); words = words.map(w => ({ ...w, word: romanizeUrdu(w.word) })); }
   else if (entry.roman === 'hi') { text = romanizeHindi(text); words = words.map(w => ({ ...w, word: romanizeHindi(w.word) })); }
   return { text, words, lang: entry.code };
-}
-
-// -------------------------------------------------------------
-// Clip detection — segment by speech density.
-// -------------------------------------------------------------
-export function detectClips(transcript, opts = {}) {
-  const { minSec = CLIP.minSec, idealSec = CLIP.idealSec, maxSec = CLIP.maxSec } = opts;
-  const words = transcript.words || [];
-  if (!words.length) return [];
-  const totalDur = words[words.length - 1].end;
-  // group into speech runs (gap < 1.2s)
-  const runs = [];
-  let cur = { start: words[0].start, end: words[0].end, words: [words[0]] };
-  for (let i = 1; i < words.length; i++) {
-    const w = words[i];
-    if (w.start - cur.end > 1.2) { runs.push(cur); cur = { start: w.start, end: w.end, words: [w] }; }
-    else { cur.end = w.end; cur.words.push(w); }
-  }
-  runs.push(cur);
-  // build candidate clips near ideal length
-  const clips = [];
-  for (const run of runs) {
-    const dur = run.end - run.start;
-    if (dur < minSec) continue;
-    if (dur <= maxSec) { clips.push(makeClip(run.start, run.end, run.words, totalDur)); }
-    else {
-      let t = run.start;
-      while (t < run.end - minSec) {
-        const end = Math.min(t + idealSec, run.end);
-        const ws = run.words.filter(w => w.start >= t && w.end <= end);
-        clips.push(makeClip(t, end, ws, totalDur));
-        t = end;
-      }
-    }
-  }
-  return clips.sort((a, b) => b.score - a.score);
-}
-
-function makeClip(start, end, words, totalDur) {
-  const text = words.map(w => w.word).join(' ').trim();
-  const duration = end - start;
-  const score = scoreClip({ start, end, words, text, duration }, totalDur);
-  return { start, end, words, text, duration, score };
-}
-
-export function suggestClipCount(durationSec, clips) {
-  const byLen = Math.max(1, Math.round(durationSec / CLIP.idealSec));
-  const byQuality = clips.filter(c => c.score > 45).length || 1;
-  return Math.min(12, Math.max(1, Math.min(byLen, byQuality)));
 }
 
 // -------------------------------------------------------------

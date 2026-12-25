@@ -20,6 +20,24 @@ export const LIBS = {
 // Whisper model — multilingual tiny (supports English, Urdu, Hindi...).
 export const ASR_MODEL = 'Xenova/whisper-tiny';
 
+// Limits that keep the browser responsive and inside WebAssembly memory.
+// Checked before any heavy work starts (upload / URL load).
+export const LIMITS = {
+  maxFileBytes: 800 * 1024 * 1024,   // 800 MB upload
+  maxDurationSec: 60 * 60,           // 60 minutes of source video
+  minDurationSec: 20,                // need at least one 15s clip
+  maxBatchClips: 12,                 // suggested clips per video
+};
+
+// Bundled free font (DejaVu, see assets/fonts/LICENSE-DejaVu.txt).
+// Exported captions are rendered with libass, which has no system fonts
+// in the browser build, so the font must be supplied explicitly.
+export const CAPTION_FONTS = [
+  { file: 'DejaVuSans.ttf', family: 'DejaVu Sans' },
+  { file: 'DejaVuSans-Bold.ttf', family: 'DejaVu Sans' },
+  { file: 'DejaVuSansMono.ttf', family: 'DejaVu Sans Mono' },
+];
+
 // Default output is vertical 9:16 (Reels / Shorts / TikTok)
 export const OUTPUT = { width: 1080, height: 1920, fps: 30 };
 

@@ -2,7 +2,7 @@
    Caches the app shell only (same-origin). Ads and AI model files
    (cross-origin CDNs) are always network-fetched — never cached
    here, so ad scripts/CDNs keep working exactly as served. */
-const CACHE = 'ryar-clipping-v4';
+const CACHE = 'ryar-clipping-v5';
 const SHELL = [
   './',
   'index.html',
@@ -16,6 +16,10 @@ const SHELL = [
   'assets/js/analysis.js',
   'assets/js/reframe.js',
   'assets/js/export.js',
+  'assets/js/suggest.js',
+  'assets/js/asr-worker.js',
+  'assets/fonts/DejaVuSans.ttf',
+  'assets/fonts/DejaVuSans-Bold.ttf',
   'manifest.webmanifest',
   'assets/icons/icon.svg',
 ];
@@ -36,7 +40,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   // Cross-origin (ads, CDNs, models): network only, never touch cache.
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.includes('/assets/models/')) return; // AI voice models are cached by transformers.js itself, not the shell cache
+  if (url.pathname.includes('/assets/models/')) return; // AI speech models are cached by transformers.js itself, not the shell cache
   if (e.request.method !== 'GET') return;
   // Network-first: HTML, JS and CSS always come from the same deploy.
   // (The old stale-first cache could mix a new index.html with an old app.js,
