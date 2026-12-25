@@ -29,20 +29,47 @@ const state = {
 window.__ryarState = state;
 
 window.addEventListener('DOMContentLoaded', () => {
-  initAds();
+  // Show Step 1 FIRST, so a failure in any later setup step can never leave
+  // every step hidden (that is what happens with a mixed old/new cache).
+  showStep('input');
+  try { initAds(); } catch (err) { console.error('ads init failed', err); }
   buildTemplateGrid();
   buildLangSelect();
   buildBrollSelect();
   wireEvents();
   selectTemplate(state.templateId);
-  showStep('input');
 });
 
-function showStep(name) {
+function showStep(name, opts = {}) {
   $$('.step').forEach(s => s.classList.remove('active'));
-  $('#step-' + name).classList.add('active');
+  const target = document.getElementById('step-' + name);
+  if (!target) return;
+  target.classList.add('active');
   $$('.step-nav button').forEach(b => b.classList.toggle('active', b.dataset.step === name));
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  // Clicks from the step nav scroll to the tool itself, not to the page top.
+  const anchor = opts.scroll ? document.getElementById('tool') : null;
+  if (anchor && anchor.scrollIntoView) anchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  else window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Step nav (1 · Upload / 2 · Smart Clips / 3 · Captions / 4 · Edit & Export).
+// A later step opens only once the step before it has produced its result.
+function wireStepNav() {
+  $$('.step-nav button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const name = btn.dataset.step;
+      if (name === 'input') return showStep('input', { scroll: true });
+      if (name === 'analyze') {
+        if (!state.blobUrl) return setStatus('Upload a video first (Step 1).', true);
+        return showStep('analyze', { scroll: true });
+      }
+      if (!state.clips.length && !state.transcript) {
+        return setStatus('Analyse the video first (Step 2).', true);
+      }
+      if (name === 'template') { pickClips(); return showStep('template', { scroll: true }); }
+      if (name === 'editor') { pickClips(); showStep('editor', { scroll: true }); loadEditor(); }
+    });
+  });
 }
 
 // ---------------------------------------------------------------
@@ -76,6 +103,7 @@ function wireEvents() {
   $('#music-input').addEventListener('change', (e) => { state.musicBlob = e.target.files[0] ? URL.createObjectURL(e.target.files[0]) : null; });
   $('#handle-input').addEventListener('input', (e) => { state.handle = e.target.value; });
   $('#export-btn').addEventListener('click', doExport);
+  wireStepNav();
   $('#back-input').addEventListener('click', () => showStep('input'));
   $('#back-analyze').addEventListener('click', () => showStep('analyze'));
   $('#back-template').addEventListener('click', () => showStep('template'));

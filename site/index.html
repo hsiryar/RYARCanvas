@@ -330,6 +330,7 @@ p { text-wrap: pretty; }
 .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(18px, 2.4vw, 26px); }
 .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(18px, 2.4vw, 26px); }
 @media (max-width: 900px) { .grid-3 { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 901px) { .grid-3.portfolio-grid--four { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 620px) { .grid-3, .grid-2 { grid-template-columns: 1fr; } }
 
 .card {
@@ -968,6 +969,17 @@ window.RYAR_CONFIG =
       "status": "RYAR platform",
       "featured": true,
       "imageDesktop": "assets/craft-preview.svg"
+    },
+    {
+      "slug": "ryar-clipping",
+      "title": "RYAR Clipping",
+      "description": "Turn long videos into ready-to-post 9:16 shorts with auto captions, a viral score and HD export, all in your browser.",
+      "category": "Web application · Video tools",
+      "image": "assets/clipping-preview.svg",
+      "liveUrl": "./clipping/",
+      "status": "RYAR platform",
+      "featured": true,
+      "imageDesktop": "assets/clipping-preview.svg"
     }
   ],
   "upcoming": [
@@ -1784,13 +1796,13 @@ function portfolioPage() {
       ${crumbs([{ label: 'Home', href: '#/' }, { label: 'Portfolio' }])}
       <p class="eyebrow">OUR IDEAS, OUT IN THE WORLD</p>
       <h1>A closer look at our digital canvas.</h1>
-      <p class="lead">Explore our three core projects: RYAR Commerce, RYAR Design Bench and RYAR Craft.</p>
+      <p class="lead">Explore our core projects: RYAR Commerce, RYAR Design Bench, RYAR Craft and RYAR Clipping.</p>
     </div>
   </section>
 
   <section class="section" style="padding-top:0">
     <div class="container">
-      <div class="grid-3 portfolio-grid" style="gap:clamp(24px,3.4vw,36px)">
+      <div class="grid-3 portfolio-grid${projects.length === 4 ? ' portfolio-grid--four' : ''}" style="gap:clamp(24px,3.4vw,36px)">
         ${projects.map(projectCard).join('')}
       </div>
       <p class="small-print" style="margin-top:24px" data-reveal>Project previews and live experiences may change over time.</p>
@@ -1804,6 +1816,7 @@ function projectPage(slug) {
   if (slug === 'commerce') return commercePage();
   if (slug === 'design-bench') return designBenchPage();
   if (slug === 'ryar-craft') return craftPage();
+  if (slug === 'ryar-clipping') return clippingPage();
   return `<section class="page-hero"><div class="container"><p class="eyebrow">A BLANK CANVAS</p><h1>This project is not on our canvas.</h1>${btn('#/portfolio', 'Back to Portfolio', 'btn btn--primary', false)}</div></section>`;
 }
 
@@ -1832,6 +1845,20 @@ function craftPage() {
     <div class="page-hero-actions">${btn(p.liveUrl, 'Open RYAR Craft', 'btn btn--primary btn--lg', false, 'arrowUpRight')}${btn('#/portfolio', 'Back to Portfolio', 'btn btn--ghost btn--lg', false)}</div>
   </div></section>
   <section class="section" style="padding-top:0"><div class="container"><article class="project-card" data-reveal><div class="project-media"><img src="${esc(p.image)}" alt="RYAR Craft invitation preview" loading="eager"></div><div class="project-body"><p class="cat">${esc(p.category)}</p><h2>Make every invitation feel special.</h2><p>Choose from four elegant templates, add event details or heartfelt wishes, and share an interactive envelope with a live countdown.</p><p>Custom vector artwork, multilingual messages, RSVP details and optional maps are all supported.</p></div></article></div></section>
+  ${ctaBand()}`;
+}
+
+function clippingPage() {
+  const p = CONFIG.projects.find((x) => x.slug === 'ryar-clipping');
+  return `
+  <section class="page-hero"><div class="container">
+    ${crumbs([{ label: 'Home', href: '#/' }, { label: 'Portfolio', href: '#/portfolio' }, { label: 'RYAR Clipping' }])}
+    <p class="eyebrow">THE RYAR TOOLKIT</p><h1>RYAR Clipping</h1>
+    <p class="lead">Long videos to viral 9:16 shorts, made in your browser.</p>
+    <div class="tag-row"><span class="pill pill--purple">Browser-first</span><span class="pill">Auto captions</span><span class="pill">HD export</span></div>
+    <div class="page-hero-actions">${btn(p.liveUrl, 'Open RYAR Clipping', 'btn btn--primary btn--lg', false, 'arrowUpRight')}${btn('#/portfolio', 'Back to Portfolio', 'btn btn--ghost btn--lg', false)}</div>
+  </div></section>
+  <section class="section" style="padding-top:0"><div class="container"><article class="project-card" data-reveal><div class="project-media"><img src="${esc(p.imageDesktop || p.image)}" alt="RYAR Clipping preview: a landscape video turned into a 9:16 short" loading="eager"></div><div class="project-body"><p class="cat">${esc(p.category)}</p><h3>${esc(p.title)}</h3><p>${esc(p.description)}</p></div></article></div></section>
   ${ctaBand()}`;
 }
 
@@ -2415,7 +2442,7 @@ function home() {
         <h2>Selected Work</h2>
         <p>Explore featured digital projects from RYAR Canvas. Real work, without invented results.</p>
       </div>
-      <div class="grid-3 portfolio-grid">${CONFIG.projects.map(projectCard).join('')}</div>
+      <div class="grid-3 portfolio-grid${CONFIG.projects.length === 4 ? ' portfolio-grid--four' : ''}">${CONFIG.projects.map(projectCard).join('')}</div>
       <div style="margin-top:26px" data-reveal>
         ${link('#/portfolio', 'View All Work', 'link-arrow')}
       </div>
@@ -2484,6 +2511,7 @@ const META = {
   '/portfolio': { title: 'Portfolio | RYAR Canvas', description: 'Explore featured digital projects from RYAR Canvas. Real work, without invented results.' },
   '/portfolio/commerce': { title: 'RYAR Commerce — Live Sample | RYAR Canvas', description: 'RYAR Commerce: a complete e-commerce storefront with a custom admin panel, available as a live sample.' },
   '/portfolio/design-bench': { title: 'RYAR Design Bench — Case Study | RYAR Canvas', description: 'RYAR Design Bench: browser-first image and design tools by RYAR Canvas.' },
+  '/portfolio/ryar-clipping': { title: 'RYAR Clipping — Free Shorts Maker | RYAR Canvas', description: 'RYAR Clipping: turn long videos into 9:16 shorts with auto captions and HD export, free and in-browser.' },
   '/portfolio/ryar-craft': { title: 'RYAR Craft — Case Study | RYAR Canvas', description: 'RYAR Craft: invitation and wishing cards with animated envelopes and shareable links.' },
   '/about': { title: 'About | RYAR Canvas', description: 'RYAR Canvas helps businesses translate ideas into useful digital experiences through website development, custom e-commerce, and paid social advertising.' },
   '/contact': { title: 'Contact | RYAR Canvas', description: 'Have a defined brief or the beginning of an idea? Talk to RYAR Canvas on WhatsApp or prepare a project inquiry.' },
