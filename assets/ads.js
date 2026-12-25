@@ -1,12 +1,16 @@
-/* Shared ad inventory for Design Bench and Craft Creator Mode. */
+/* Shared ad inventory for RYAR Design Bench and RYAR Craft Creator view. Always on; see ad-policy.js. */
 (function () {
   'use strict';
   const tool = document.body && document.body.dataset.ryarTool;
-  if (tool !== 'designbench' && tool !== 'craft') return;
-  if (tool === 'craft' && (new URLSearchParams(location.search).has('c') || !document.getElementById('creator-mode'))) return;
+  const policy = window.RYARAdPolicy;
+  // Eligibility is decided only by ad-policy.js (no toggle, no user override).
+  const allowed = () => Boolean(policy && policy.shouldServeAds({
+    tool,
+    search: location.search,
+    hasCreatorMode: Boolean(document.getElementById('creator-mode')),
+  }));
+  if (!allowed()) return;
 
-  const CONSENT_KEY = 'ryar-advertising-consent';
-  const CONSENT_EVENT = 'ryar:advertising-consent';
   const inventory = Object.freeze({
     popunder: { id: '32158134', src: 'https://afders.org/1/fe15502fb6e9a65db86c96c3f7f93c67' },
     social: { id: '32158135', src: 'https://bicea.org/14/1d481e65ada539638a70bd66578b04dd' },
@@ -20,20 +24,6 @@
     '300x250': { id: '32158142', key: '05e68d571b6cce5091be2fea04188cd8', width: 300, height: 250, src: 'https://bicea.org/22/05e68d571b6cce5091be2fea04188cd8' }
   });
 
-  let enabled = false;
-  let globalLoaded = false;
-  let memoryConsent = null;
-  window.RYAR_ADS = inventory;
-
-  function readConsent() {
-    try { const value = localStorage.getItem(CONSENT_KEY); if (value === 'granted' || value === 'denied') return value; } catch (_) {}
-    return memoryConsent;
-  }
-  function saveConsent(value) {
-    memoryConsent = value;
-    try { localStorage.setItem(CONSENT_KEY, value); } catch (_) {}
-    window.dispatchEvent(new CustomEvent(CONSENT_EVENT, { detail: value }));
-  }
   function makeScript(kind, src, parent, async, high) {
     if (document.querySelector('script[data-ryar-adsterra="' + kind + '"]')) return;
     const script = document.createElement('script');
@@ -73,7 +63,7 @@
     const config = inventory[kind];
     const target = slot.querySelector('[data-ryar-ad-target]') || slot;
     if (!config || !target) return;
-    if (!enabled || !isVisible(slot)) { target.replaceChildren(); return; }
+    if (!allowed() || !isVisible(slot)) { target.replaceChildren(); return; }
     if (kind === 'smartlink') {
       if (target.querySelector('a')) return;
       const link = document.createElement('a');
@@ -101,47 +91,18 @@
     document.querySelectorAll('[data-ryar-adsterra-frame], [data-ryar-ad-target] iframe, [data-ryar-ad-target] [id^="container-"]').forEach((node) => node.remove());
     document.querySelectorAll('[data-ryar-ad-target]').forEach((node) => node.replaceChildren());
   }
-  function render(choice) {
-    if (tool === 'craft' && (new URLSearchParams(location.search).has('c') || !document.getElementById('creator-mode'))) { clear(); return; }
-    enabled = choice === 'granted';
-    const globalButton = document.querySelector('[data-ryar-ad-global-control]');
-    document.querySelectorAll('[data-ryar-ad-consent]').forEach((button) => {
-      button.textContent = enabled ? 'Disable ads' : 'Enable ads';
-      button.setAttribute('aria-pressed', String(enabled));
-      button.hidden = Boolean(enabled && globalButton && button !== globalButton);
-    });
-    if (!enabled) {
-      clear();
-      if (globalLoaded) { globalLoaded = false; location.reload(); }
-      return;
-    }
+  function mountAll() {
     document.querySelectorAll('[data-ryar-ad-slot]').forEach(renderSlot);
     makeScript('popunder', inventory.popunder.src, document.head, false, false);
     makeScript('social-bar', inventory.social.src, document.body, false, false);
-    globalLoaded = true;
     window.__ryarAdsterraLoaded = true;
   }
 
-  document.querySelectorAll('[data-ryar-ad-consent]').forEach((button) => {
-    button.addEventListener('click', () => saveConsent(enabled ? 'denied' : 'granted'));
-  });
-  document.querySelectorAll('.mobile-ad-dismiss').forEach((button) => {
-    button.addEventListener('click', () => {
-      const slot = button.closest('.mobile-sticky-ad');
-      if (slot) slot.hidden = true;
-      try { sessionStorage.setItem(tool + '-mobile-ad-dismissed', 'true'); } catch (_) {}
-    });
-  });
-  try {
-    if (sessionStorage.getItem(tool + '-mobile-ad-dismissed') === 'true') {
-      document.querySelectorAll('.mobile-sticky-ad').forEach((slot) => { slot.hidden = true; });
-    }
-  } catch (_) {}
-  window.addEventListener(CONSENT_EVENT, (event) => render(event.detail));
-  window.addEventListener('storage', (event) => { if (event.key === CONSENT_KEY) render(event.newValue); });
-  window.addEventListener('resize', () => { if (enabled) document.querySelectorAll('[data-ryar-ad-slot]').forEach(renderSlot); }, { passive: true });
-  window.addEventListener('pageshow', () => { if (tool === 'craft' && new URLSearchParams(location.search).has('c')) clear(); });
+  window.addEventListener('resize', () => document.querySelectorAll('[data-ryar-ad-slot]').forEach(renderSlot), { passive: true });
+  window.addEventListener('pageshow', () => { if (!allowed()) clear(); });
   window.__ryarAdsCleanup = clear;
   window.__ryarCraftAdsCleanup = clear;
-  render(readConsent());
+
+  // Always-on: mount immediately when this tool view is eligible (no consent step).
+  if (allowed()) mountAll();
 })();

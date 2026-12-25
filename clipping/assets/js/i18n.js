@@ -10,17 +10,16 @@
 //   label   display name        flag  flag emoji
 //   whisper Whisper language name (speech-to-text)
 //   m2m     translation code (M2M100 / Marian base code)
-//   mms     ISO 639-3 code for a Xenova MMS TTS voice, or
-//           'urd-local' for the bundled on-device Urdu voice, or null
+//   mms     ISO 639-3 code for a Xenova MMS TTS voice, or null (no on-device dubbing voice)
 //   kokoro  { voice, lang } for Kokoro TTS languages without MMS
 //   roman   'ur' | 'hi' when captions are romanised script
 // =============================================================
 
 export const LANGUAGES = [
   { code: 'en', label: 'English',    flag: '🇬🇧', whisper: 'english',    m2m: 'en', mms: 'eng' },
-  { code: 'ur', label: 'Urdu',       flag: '🇵🇰', whisper: 'urdu',       m2m: 'ur', mms: 'urd-local' },
+  { code: 'ur', label: 'Urdu',       flag: '🇵🇰', whisper: 'urdu',       m2m: 'ur', mms: null },
   { code: 'hi', label: 'Hindi',      flag: '🇮🇳', whisper: 'hindi',      m2m: 'hi', mms: 'hin' },
-  { code: 'roman-ur', label: 'Roman Urdu',  flag: '🇵🇰', whisper: 'urdu',  m2m: 'ur', mms: 'urd-local', roman: 'ur' },
+  { code: 'roman-ur', label: 'Roman Urdu',  flag: '🇵🇰', whisper: 'urdu',  m2m: 'ur', mms: null, roman: 'ur' },
   { code: 'roman-hi', label: 'Roman Hindi', flag: '🇮🇳', whisper: 'hindi', m2m: 'hi', mms: 'hin', roman: 'hi' },
   { code: 'ar', label: 'Arabic',     flag: '🇸🇦', whisper: 'arabic',     m2m: 'ar', mms: 'ara' },
   { code: 'fa', label: 'Persian',    flag: '🇮🇷', whisper: 'persian',    m2m: 'fa', mms: null },

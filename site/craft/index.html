@@ -1962,13 +1962,13 @@
       </header>
 
       <!-- CREATOR AD SLOT 1 (Creator Mode ONLY — Strictly Removed in Receiver Mode) -->
-      <!-- Advertising is opt-in and rendered by the shared ad registry -->
+      <!-- Advertising is always on in Creator view and rendered by the shared ad registry (never in Receiver view) -->
       <div class="ad-slot-banner">
         <div class="ad-slot" data-ad-slot="craft-top-banner" aria-label="Creator advertisement slot">
           <div class="ad-slot-copy"><span class="ad-slot-title">Sponsored</span><span class="ad-slot-sub">Optional advertising supports RYAR tools. Shared cards are always ad-free.</span></div>
           <div class="craft-ad-placements">
-            <aside class="ad-slot ad-slot--728x90" data-ryar-ad-slot="728x90" aria-label="Advertisement"><span class="ad-label">Advertisement</span><div class="ryar-ad-target" data-ryar-ad-target></div><button type="button" class="ryar-ad-consent" data-ryar-ad-consent>Enable ads</button></aside>
-            <aside class="ad-slot ad-slot--native" data-ryar-ad-slot="native" aria-label="Advertisement"><span class="ad-label">Advertisement</span><div class="ryar-ad-target" data-ryar-ad-target></div><button type="button" class="ryar-ad-consent" data-ryar-ad-consent>Enable ads</button></aside>
+            <aside class="ad-slot ad-slot--728x90" data-ryar-ad-slot="728x90" aria-label="Advertisement"><span class="ad-label">Advertisement</span><div class="ryar-ad-target" data-ryar-ad-target></div></aside>
+            <aside class="ad-slot ad-slot--native" data-ryar-ad-slot="native" aria-label="Advertisement"><span class="ad-label">Advertisement</span><div class="ryar-ad-target" data-ryar-ad-target></div></aside>
           </div>
         </div>
       </div>
@@ -2402,7 +2402,7 @@
             <div style="margin-top: 24px;">
               <div class="ad-slot" data-ad-slot="craft-builder-inline" aria-label="Creator advertisement slot">
                 <div class="ad-slot-copy"><span class="ad-slot-title">Partner offer</span><span class="ad-slot-sub">Shown only in Creator Mode after you choose to enable advertising.</span></div>
-                <div class="craft-ad-placements"><aside class="ad-slot ad-slot--468x60" data-ryar-ad-slot="468x60" aria-label="Advertisement"><span class="ad-label">Advertisement</span><div class="ryar-ad-target" data-ryar-ad-target></div><button type="button" class="ryar-ad-consent" data-ryar-ad-consent>Enable ads</button></aside><div class="ryar-ad-smartlink-slot" data-ryar-ad-slot="smartlink" aria-label="Sponsored link"><span class="ad-label">Sponsored link</span><div class="ryar-ad-target" data-ryar-ad-target></div><button type="button" class="ryar-ad-consent" data-ryar-ad-consent>Enable ads</button></div></div>
+                <div class="craft-ad-placements"><aside class="ad-slot ad-slot--468x60" data-ryar-ad-slot="468x60" aria-label="Advertisement"><span class="ad-label">Advertisement</span><div class="ryar-ad-target" data-ryar-ad-target></div></aside><div class="ryar-ad-smartlink-slot" data-ryar-ad-slot="smartlink" aria-label="Sponsored link"><span class="ad-label">Sponsored link</span><div class="ryar-ad-target" data-ryar-ad-target></div></div></div>
               </div>
             </div>
           </section>
@@ -2438,12 +2438,12 @@
         <div class="ad-slot" data-ad-slot="craft-footer-banner" aria-label="Creator advertisement slot">
           <div class="ad-slot-copy"><span class="ad-slot-title">Creator support</span><span class="ad-slot-sub">Advertising never appears in an opened or shared receiver card.</span></div>
           <div class="craft-ad-placements craft-ad-placements--footer">
-            <aside class="ad-slot ad-slot--300x250" data-ryar-ad-slot="300x250" aria-label="Advertisement"><span class="ad-label">Advertisement</span><div class="ryar-ad-target" data-ryar-ad-target></div><button type="button" class="ryar-ad-consent" data-ryar-ad-consent>Enable ads</button></aside><aside class="ad-slot ad-slot--160x300" data-ryar-ad-slot="160x300" aria-label="Advertisement"><span class="ad-label">Advertisement</span><div class="ryar-ad-target" data-ryar-ad-target></div><button type="button" class="ryar-ad-consent" data-ryar-ad-consent>Enable ads</button></aside><aside class="ad-slot ad-slot--160x600" data-ryar-ad-slot="160x600" aria-label="Advertisement"><span class="ad-label">Advertisement</span><div class="ryar-ad-target" data-ryar-ad-target></div><button type="button" class="ryar-ad-consent" data-ryar-ad-consent>Enable ads</button></aside>
+            <aside class="ad-slot ad-slot--300x250" data-ryar-ad-slot="300x250" aria-label="Advertisement"><span class="ad-label">Advertisement</span><div class="ryar-ad-target" data-ryar-ad-target></div></aside><aside class="ad-slot ad-slot--160x300" data-ryar-ad-slot="160x300" aria-label="Advertisement"><span class="ad-label">Advertisement</span><div class="ryar-ad-target" data-ryar-ad-target></div></aside><aside class="ad-slot ad-slot--160x600" data-ryar-ad-slot="160x600" aria-label="Advertisement"><span class="ad-label">Advertisement</span><div class="ryar-ad-target" data-ryar-ad-target></div></aside>
           </div>
-          <div class="ryar-ad-preferences"><span>Advertising preferences</span><button type="button" class="ryar-ad-consent" data-ryar-ad-consent data-ryar-ad-global-control>Enable ads</button></div>
+          
         </div>
       </div>
-      <div class="mobile-sticky-ad" data-ryar-ad-slot="320x50" aria-label="Mobile advertisement"><div class="mobile-ad-header"><span class="mobile-ad-label">Advertisement</span><button type="button" class="mobile-ad-dismiss" aria-label="Dismiss banner">✕ Close</button></div><div class="ryar-ad-target" data-ryar-ad-target></div><button type="button" class="ryar-ad-consent" data-ryar-ad-consent>Enable ads</button></div>
+      <div class="mobile-sticky-ad" data-ryar-ad-slot="320x50" aria-label="Mobile advertisement"><div class="mobile-ad-header"><span class="mobile-ad-label">Advertisement</span></div><div class="ryar-ad-target" data-ryar-ad-target></div></div>
 
       <!-- RYAR Canvas Matching Footer -->
       <footer class="creator-footer">
@@ -4179,10 +4179,13 @@
           enterReceiverMode(encodedCard);
         } else {
           initCreatorMode();
-          const adLoader = document.createElement("script");
-          adLoader.src = "../assets/ads.js";
-          adLoader.defer = true;
-          document.body.appendChild(adLoader);
+          // Creator view only: policy first, then the shared ads (always on here; never in Receiver view).
+          ["../assets/ad-policy.js", "../assets/ads.js"].forEach(function (src) {
+            const loader = document.createElement("script");
+            loader.src = src;
+            loader.async = false;
+            document.body.appendChild(loader);
+          });
         }
       })();
     </script>

@@ -11,8 +11,7 @@
 //      (~630 MB quantized, one-time, only on first dub use).
 //
 // Voices (on-device TTS, ~38 MB each, downloaded on demand):
-//   - Urdu: bundled local model (assets/models/mms-tts-urd/),
-//     converted from Meta MMS TTS — works offline, same-origin.
+//   - Urdu / Roman Urdu: no dubbing voice (captions only, original audio kept).
 //   - 12 languages: Xenova/mms-tts-<lang> (Meta MMS voices).
 //   - Italian/Japanese/Chinese: Kokoro-82M voices.
 //   Languages without an on-device voice keep the original audio
@@ -157,7 +156,6 @@ function voiceEntry(code) {
 
 export function dubAvailability(code) {
   const e = voiceEntry(code);
-  if (e.mms === 'urd-local' || e.code === 'ur') return { ok: true, engine: 'Bundled Urdu voice (offline)' };
   if (e.mms) return { ok: true, engine: 'MMS voice' };
   if (e.kokoro) return { ok: true, engine: 'Kokoro voice' };
   return { ok: false, engine: null };
@@ -172,16 +170,7 @@ async function loadTTS(code, onProgress) {
   const { pipeline, env } = await tf();
 
   let promise;
-  if (e.mms === 'urd-local' || e.code === 'ur') {
-    // Bundled same-origin model: point transformers.js at our
-    // /assets/models/ folder only for this load, then restore —
-    // every other model keeps downloading from Hugging Face.
-    const prevRemote = env.remotePath;
-    env.remotePath = new URL('../models/', import.meta.url).href;
-    promise = pipeline('text-to-speech', 'mms-tts-urd', {
-      device: 'wasm', dtype: 'q8', progress_callback: onProgress,
-    }).finally(() => { env.remotePath = prevRemote; });
-  } else if (e.mms) {
+  if (e.mms) {
     promise = pipeline('text-to-speech', `Xenova/mms-tts-${e.mms}`, {
       device: 'wasm', progress_callback: onProgress,
     });

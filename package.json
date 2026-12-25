@@ -7,6 +7,6 @@
     "dev": "node scripts/serve.mjs",
     "build": "node scripts/assemble-site.mjs",
     "preview": "node scripts/serve.mjs",
-    "test": "node scripts/check-site.mjs"
+    "test": "node scripts/check-site.mjs && node scripts/test-ads.mjs"
   }
 }
