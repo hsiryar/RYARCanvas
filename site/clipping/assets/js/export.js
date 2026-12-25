@@ -37,7 +37,7 @@ export async function loadFFmpeg(onLog, onProgress) {
 //         brollSrc, brollIsImage, logoBlobUrl, musicBlobUrl }
 export async function exportClip(opts, hooks = {}) {
   const ffmpeg = await loadFFmpeg(hooks.onLog, hooks.onProgress);
-  const { videoBlobUrl, start, end, words, templateId, cropFilter, brollSrc, brollIsImage, logoBlobUrl, dubBlobUrl, musicBlobUrl } = opts;
+  const { videoBlobUrl, start, end, words, templateId, cropFilter, brollSrc, brollIsImage, logoBlobUrl, musicBlobUrl } = opts;
   const { fetchFile } = await getUtil();
   const W = OUTPUT.width, H = OUTPUT.height;
 
@@ -45,8 +45,8 @@ export async function exportClip(opts, hooks = {}) {
   await ffmpeg.writeFile('in.mp4', await fetchFile(videoBlobUrl));
   const inputs = ['-i', 'in.mp4'];
   let fi = 1;
-  const hasBroll = !!brollSrc, hasLogo = !!logoBlobUrl, hasMusic = !!musicBlobUrl, hasDub = !!dubBlobUrl;
-  let brollI = -1, logoI = -1, musicI = -1, dubI = -1;
+  const hasBroll = !!brollSrc, hasLogo = !!logoBlobUrl, hasMusic = !!musicBlobUrl;
+  let brollI = -1, logoI = -1, musicI = -1;
   if (hasBroll && brollIsImage) {
     // still-image B-roll scene (from SVG): loop it for the whole clip
     await ffmpeg.writeFile('broll.png', await fetchFile(brollSrc));
@@ -57,7 +57,6 @@ export async function exportClip(opts, hooks = {}) {
   }
   if (hasLogo)  { await ffmpeg.writeFile('logo.png', await fetchFile(logoBlobUrl)); inputs.push('-i', 'logo.png'); logoI = fi++; }
   if (hasMusic) { await ffmpeg.writeFile('music.mp3', await fetchFile(musicBlobUrl)); inputs.push('-i', 'music.mp3'); musicI = fi++; }
-  if (hasDub) { await ffmpeg.writeFile('dub.wav', await fetchFile(dubBlobUrl)); inputs.push('-i', 'dub.wav'); dubI = fi++; }
 
   // ---- captions ----
   // ffmpeg output-seek (& -t) resets timestamps to the clip start, so
@@ -89,20 +88,10 @@ export async function exportClip(opts, hooks = {}) {
   }
 
   // ---- audio graph ----
-  // Dub (when present) REPLACES the original voice; it is padded /
-  // trimmed to exactly the clip length. Music (optional) is mixed
-  // underneath at low volume in both dub and non-dub modes.
   const clipDur = Math.max(1, end - start);
+  // Music (optional) is mixed underneath the original voice at low volume.
   let amap = '[0:a]';
-  if (hasDub && hasMusic) {
-    segs.push(`[${dubI}:a]apad,atrim=0:${clipDur},asetpts=PTS-STARTPTS[aDub]`);
-    segs.push(`[${musicI}:a]volume=0.3,aloop=loop=-1:size=2e9[aMus]`);
-    segs.push(`[aDub][aMus]amix=inputs=2:duration=first,afade=t=out:st=${Math.max(0, clipDur - 1)}:d=1[aout]`);
-    amap = '[aout]';
-  } else if (hasDub) {
-    segs.push(`[${dubI}:a]apad,atrim=0:${clipDur},asetpts=PTS-STARTPTS[aout]`);
-    amap = '[aout]';
-  } else if (hasMusic) {
+  if (hasMusic) {
     segs.push(`[0:a]volume=1[a0]`);
     segs.push(`[${musicI}:a]volume=0.3,aloop=loop=-1:size=2e9[a1]`);
     segs.push(`[a0][a1]amix=inputs=2:duration=first,afade=t=out:st=${Math.max(0, (end - start) - 1)}:d=1[aout]`);

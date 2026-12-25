@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RYAR Clipping — Free AI Video to Shorts Clip Maker | 100% In-Browser</title>
-<meta name="description" content="Turn long videos into viral 9:16 shorts, reels and TikToks. Auto captions, AI dubbing in 60+ languages, face-tracking reframe, viral score and HD export — free, private, right in your browser. No uploads, no signup, no watermark fees.">
+<meta name="description" content="Turn long videos into viral 9:16 shorts, reels and TikToks. Auto captions, face-tracking reframe, viral score and HD export — free, private, right in your browser. No uploads, no signup, no watermark fees.">
 <meta name="theme-color" content="#6d28d9">
 <meta property="og:title" content="RYAR Clipping — Long Video to Viral Shorts, Free">
 <meta property="og:description" content="Smart clips, auto captions (English, Urdu, Hindi, Roman Urdu), face-centre reframe and HD 9:16 export. 100% private & in-browser.">
@@ -44,7 +44,7 @@
       <span class="badge" role="listitem">🆓 Completely Free</span>
     </div>
     <h1>Turn Long Videos into <span class="grad-text">Viral Shorts</span></h1>
-    <p class="hero-sub">Drop any video and get ready-to-post 9:16 clips for YouTube Shorts, Instagram Reels and TikTok — with auto captions, AI dubbing in 60+ languages, face-tracking reframe, viral scoring and HD export. Everything runs on your device.</p>
+    <p class="hero-sub">Drop any video and get ready-to-post 9:16 clips for YouTube Shorts, Instagram Reels and TikTok — with auto captions, face-tracking reframe, viral scoring and HD export. Everything runs on your device.</p>
 
     <!-- Top ads: exactly one size is visible per screen (CSS) -->
     <div class="ad-slot ad-top-desktop" data-ad-slot="top-desktop" aria-label="Advertisement"></div>
@@ -85,17 +85,9 @@
           <select id="lang-select"></select>
           <small class="muted">63 languages — English, Urdu, Hindi, Roman Urdu, Roman Hindi, Arabic, Spanish, Russian, Chinese and more. Pick this <b>before</b> analysing.</small>
         </div>
-        <div class="field">
-          <label>YouTube link?</label>
-          <div class="row">
-            <input type="url" id="yt-input" placeholder="https://www.youtube.com/watch?v=…" inputmode="url">
-            <button type="button" id="yt-btn" class="btn btn-ghost">Check</button>
-          </div>
-          <small id="yt-note" class="muted"></small>
-        </div>
       </div>
 
-      <div id="direct-url-row" class="field" style="display:none">
+      <div id="direct-url-row" class="field">
         <label for="direct-url-input">Direct video URL (.mp4 / .webm)</label>
         <div class="row">
           <input type="url" id="direct-url-input" placeholder="https://example.com/video.mp4" inputmode="url">
@@ -181,28 +173,6 @@
             <textarea id="caption-edit" rows="4" placeholder="Your captions will appear here…"></textarea>
           </div>
 
-          <div class="dub-box">
-            <label class="check-row" for="dub-enabled">
-              <input type="checkbox" id="dub-enabled">
-              <span>🎙️ <b>AI Dubbing</b> — replace the voice with a dubbed one</span>
-            </label>
-            <div id="dub-controls" style="display:none">
-              <div class="field">
-                <label for="dub-lang">Dub audio language</label>
-                <select id="dub-lang"></select>
-                <small class="muted">Your video can be in any language — captions are translated on-device and re-voiced. First dub downloads the translation model (small pair models ~106 MB, or the big multilingual one ~630 MB for rare pairs) and the voice (~38 MB); both are cached afterwards. Languages marked “captions only” have no free on-device voice yet, so the original audio is kept.</small>
-              </div>
-              <button type="button" id="dub-generate" class="btn btn-primary">🎙️ Generate Dub</button>
-              <progress id="dub-progress" value="0" max="100"></progress>
-              <div class="field">
-                <label for="dub-text">Translated text (will be spoken)</label>
-                <textarea id="dub-text" rows="3" readonly placeholder="Translation appears here…"></textarea>
-              </div>
-              <audio id="dub-preview-audio" controls style="display:none"></audio>
-              <p id="dub-note" class="muted"></p>
-            </div>
-          </div>
-
           <div class="grid-2">
             <div class="field">
               <label for="broll-select">Dynamic B-roll background</label>
@@ -273,7 +243,6 @@
     <article class="feature-card"><span>🧠</span><h3>Smart AI Clip Detection</h3><p>Whisper speech-to-text runs 100% in your browser, finds the strongest moments and suggests how many clips your video length deserves.</p></article>
     <article class="feature-card"><span>🔥</span><h3>Viral Score</h3><p>Every clip gets a rule-based score from hook strength, speaking pace, emotion, ideal length and position — so you post the best moments first.</p></article>
     <article class="feature-card"><span>💬</span><h3>Bold Auto Captions</h3><p>Bayaan/Samsam-style templates with karaoke word highlight and auto-emojis. 63 languages including English, Urdu, Hindi, Roman Urdu and Roman Hindi.</p></article>
-    <article class="feature-card"><span>🎙️</span><h3>AI Dubbing</h3><p>Pick a dub language and your captions are translated on-device, then re-voiced with an AI voice in 60+ languages (Urdu is captions-only). No API key and no per-minute fees, ever.</p></article>
     <article class="feature-card"><span>🎯</span><h3>Face-Tracking Reframe</h3><p>MediaPipe face detection keeps the speaker centred while a landscape video becomes vertical 9:16 — no stretched faces.</p></article>
     <article class="feature-card"><span>✂️</span><h3>Full Editor</h3><p>Trim precisely, fix caption spelling, add your logo, @handle, background music and dynamic B-roll backgrounds.</p></article>
     <article class="feature-card"><span>📱</span><h3>Every Device</h3><p>Phone, tablet, laptop or desktop — fully responsive, installable as a PWA, and everything works offline after first load.</p></article>
@@ -286,7 +255,7 @@
   <ol class="how-grid">
     <li><b>1</b><h3>Upload</h3><p>Drop your long video. Nothing is uploaded to any server — processing is 100% on-device.</p></li>
     <li><b>2</b><h3>Analyse</h3><p>AI transcribes the speech, detects clips and scores each moment for viral potential.</p></li>
-    <li><b>3</b><h3>Style</h3><p>Choose a caption template, trim, fix words, add branding, logo, music — and optionally dub the voice into another language.</p></li>
+    <li><b>3</b><h3>Style</h3><p>Choose a caption template, trim, fix words, add branding, logo, music.</p></li>
     <li><b>4</b><h3>Export &amp; Post</h3><p>Download crisp 1080×1920 MP4 with ready-made title, description and hashtags. Post anywhere.</p></li>
   </ol>
 </section>
@@ -298,8 +267,7 @@
     <details><summary>Is it really free?</summary><p>Yes. RYAR Clipping runs entirely in your browser with free open-source tools (Whisper, ffmpeg.wasm, MediaPipe). No account, no credits, no watermark fees, no API costs passed on to you.</p></details>
     <details><summary>Are my videos uploaded anywhere?</summary><p>No. Your file is processed locally with WebAssembly/WebGPU. Close the tab and everything is gone. That is why it is marked “No file uploads · 100% Private &amp; In-Browser”.</p></details>
     <details><summary>Which languages are supported?</summary><p>Whisper understands 90+ languages. Caption templates shine for English, Urdu, Hindi and Roman Urdu (Urdu script is auto-romanised). Auto-emojis work for all three scripts.</p></details>
-    <details><summary>How does AI dubbing work?</summary><p>Tick “AI Dubbing”, choose a language and tap Generate Dub. Your (edited) caption text is translated inside your browser and then spoken by an on-device AI voice; preview it right there, and Export uses the dubbed voice instead of the original (background music still mixes underneath). First use downloads small AI models once — a translation model (~106 MB for common pairs, or one ~630 MB multilingual model for rare pairs) and a voice (~38 MB per language) — then everything is cached and works offline. Languages marked “captions only” do not have a free on-device voice yet, so their original audio is kept — nothing is faked.</p></details>
-    <details><summary>Why can’t it fetch my YouTube link directly?</summary><p>Browsers cannot download YouTube media files (platform restrictions/CORS), and no free legal browser API exists for it. Download the video file once, then drop it here — or paste a direct .mp4 URL from a host that allows access.</p></details>
+    <details><summary>Why can’t I paste a YouTube link?</summary><p>Browsers cannot download YouTube media files (platform restrictions/CORS), and no free legal browser API exists for it. Download the video file once, then drop it here — or paste a direct .mp4 or .webm URL from a host that allows browser access.</p></details>
     <details><summary>How long does exporting take?</summary><p>Rendering happens on your device, so speed depends on your phone/laptop and clip length. 30–60 second HD clips typically take under a minute on modern devices.</p></details>
     <details><summary>Can I post to TikTok / Reels / Shorts automatically?</summary><p>RYAR Clipping deliberately does not auto-post. You download the finished clip plus copy-ready title, description and hashtags, then post it yourself — full control, no account linking, no risk to your channels.</p></details>
     <details><summary>Does it work on mobile?</summary><p>Yes — mobile, tablet, laptop and desktop. Toads · 100% Private &amp; In-Browser · No Signup Required.</p>

@@ -10,7 +10,6 @@ import { renderCaptionPreview, TEMPLATES, escapeHtml } from './captions.js';
 import { allBrollOptions, sceneToDataUri, loadBrollManifest } from './broll.js';
 import { LANGUAGES } from './i18n.js';
 import { exportClip } from './export.js';
-import { translateText, synthesizeDub, dubAvailability } from './dubbing.js';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => document.querySelectorAll(s);
@@ -21,7 +20,6 @@ const state = {
   templateId: 'bold-highlight', lang: 'en',
   brollSrc: null, brollIsScene: false, brollIsImage: false, logoBlob: null, handle: '', musicBlob: null,
   cropFilter: null, manualMode: false, currentClip: 0,
-  dubEnabled: false, dubLang: 'ur', dubUrl: null, dubForLang: null,
 };
 
 // ---------------------------------------------------------------
@@ -35,7 +33,6 @@ window.addEventListener('DOMContentLoaded', () => {
   buildTemplateGrid();
   buildLangSelect();
   buildBrollSelect();
-  buildDubSelect();
   wireEvents();
   selectTemplate(state.templateId);
   showStep('input');
@@ -59,7 +56,6 @@ function wireEvents() {
     e.preventDefault(); $('#drop-zone').classList.remove('drag');
     if (e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]);
   });
-  $('#yt-btn').addEventListener('click', handleYT);
   const directBtn = $('#direct-url-btn');
   if (directBtn) directBtn.addEventListener('click', loadDirectUrl);
   const manualToggle = $('#manual-toggle');
@@ -74,19 +70,7 @@ function wireEvents() {
   $('#trim-start').addEventListener('input', updateTrim);
   $('#trim-end').addEventListener('input', updateTrim);
   $('#caption-edit').addEventListener('input', updateCaptionPreview);
-  const dubEnabledEl = $('#dub-enabled');
-  if (dubEnabledEl) dubEnabledEl.addEventListener('change', (e) => {
-    state.dubEnabled = e.target.checked;
-    $('#dub-controls').style.display = e.target.checked ? 'block' : 'none';
-  });
-  const dubLangEl = $('#dub-lang');
-  if (dubLangEl) dubLangEl.addEventListener('change', (e) => {
-    state.dubLang = e.target.value;
-    invalidateDub(`Dub language: ${e.target.selectedOptions[0]?.textContent || state.dubLang} — click Generate Dub.`);
-  });
-  const dubGenBtn = $('#dub-generate');
-  if (dubGenBtn) dubGenBtn.addEventListener('click', generateDub);
-  $('#lang-select').addEventListener('change', (e) => { state.lang = e.target.value; invalidateDub('Caption language changed — regenerate the dub if you still want it.'); });
+  $('#lang-select').addEventListener('change', (e) => { state.lang = e.target.value; });
   $('#broll-select').addEventListener('change', onBrollChange);
   $('#logo-input').addEventListener('change', (e) => { state.logoBlob = e.target.files[0] ? URL.createObjectURL(e.target.files[0]) : null; });
   $('#music-input').addEventListener('change', (e) => { state.musicBlob = e.target.files[0] ? URL.createObjectURL(e.target.files[0]) : null; });
@@ -111,20 +95,6 @@ function loadFile(file) {
     setStatus('');
   });
   v.addEventListener('error', () => setStatus('Could not read this video file.', true));
-}
-
-function handleYT() {
-  const url = $('#yt-input').value.trim();
-  const id = parseYT(url);
-  if (!id) { $('#yt-note').textContent = 'Invalid YouTube link.'; return; }
-  // Honest limitation: browsers cannot fetch YouTube media (CORS/ToS).
-  $('#yt-note').innerHTML = `Detected video <b>${id}</b>. Direct YouTube processing is blocked by the browser (CORS/ToS), so please <b>upload the file</b> or paste a direct <b>.mp4 URL</b> below.`;
-  $('#direct-url-row').style.display = 'block';
-}
-
-function parseYT(url) {
-  const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/);
-  return m ? m[1] : null;
 }
 
 // Load a direct .mp4/.webm URL (must allow CORS, otherwise the
@@ -337,66 +307,6 @@ function rasteriseScene(uri) {
 }
 
 // ---------------------------------------------------------------
-// AI Dubbing (translate captions + on-device TTS voice)
-// ---------------------------------------------------------------
-function buildDubSelect() {
-  const el = $('#dub-lang');
-  if (!el) return;
-  el.innerHTML = LANGUAGES.map(l => {
-    const av = dubAvailability(l.code);
-    return `<option value="${l.code}">${l.flag} ${l.label}${av.ok ? '' : ' — captions only'}</option>`;
-  }).join('');
-  el.value = state.dubLang;
-}
-
-function invalidateDub(note) {
-  state.dubUrl = null;
-  state.dubForLang = null;
-  const a = $('#dub-preview-audio');
-  if (a) { a.removeAttribute('src'); a.style.display = 'none'; }
-  const n = $('#dub-note');
-  if (n && note) n.textContent = note;
-}
-
-async function generateDub() {
-  const text = ($('#caption-edit').value || '').trim();
-  if (text.length < 3) { setStatus('Write caption text first, then generate the dub.', true); return; }
-  const btn = $('#dub-generate');
-  const progEls = { bar: $('#dub-progress') };
-  const onProg = (p) => {
-    if (!progEls.bar) return;
-    if (p && p.status === 'progress' && p.total) progEls.bar.value = Math.round((p.loaded / p.total) * 100);
-    else if (p && p.fraction != null) progEls.bar.value = Math.round(p.fraction * 100);
-  };
-  btn.disabled = true;
-  try {
-    setStatus(`Translating captions into ${state.dubLang}… (first dub downloads the translation model, then it's cached on this device)`);
-    const translated = await translateText(text, state.lang, state.dubLang, onProg);
-    const ta = $('#dub-text');
-    if (ta) ta.value = translated;
-    setStatus('Recording dub voice… (voice model downloads once per language, then cached)');
-    const synth = await synthesizeDub(translated, state.dubLang, onProg);
-    state.dubUrl = synth.url;
-    state.dubForLang = state.dubLang;
-    const a = $('#dub-preview-audio');
-    a.src = synth.url;
-    a.style.display = 'block';
-    const note = $('#dub-note');
-    if (note) note.textContent = `Dub ready — ${synth.duration.toFixed(1)}s in ${state.dubLang}. Press play to listen; Export will use this voice.`;
-    setStatus('Dub generated ✔ — listen to the preview, then Export.');
-  } catch (err) {
-    console.error(err);
-    const note = $('#dub-note');
-    if (note) note.textContent = 'Dub failed: ' + (err.message || err) + ' — Export will keep the original audio.';
-    setStatus('Dubbing failed — original audio will be used in export.', true);
-  } finally {
-    btn.disabled = false;
-    if (progEls.bar) progEls.bar.value = 0;
-  }
-}
-
-
-// ---------------------------------------------------------------
 // Export
 // ---------------------------------------------------------------
 async function doExport() {
@@ -431,16 +341,11 @@ async function doExport() {
     $('#meta-desc').value = meta.description + (state.handle ? `\nFollow ${state.handle}` : '');
     $('#meta-hash').value = meta.hashtags;
 
-    const dubReady = state.dubEnabled && state.dubUrl && state.dubForLang === state.dubLang;
-    if (state.dubEnabled && !dubReady) {
-      const note = $('#dub-note');
-      if (note) note.textContent = 'Dubbing is ON but no dub was generated for this clip/language yet — exporting with original audio. Click “Generate Dub” first for a dubbed export.';
-    }
     setStatus('Rendering video (this runs in your browser)…');
     const outUrl = await exportClip({
       videoBlobUrl: state.blobUrl, start, end, words, templateId: state.templateId,
       cropFilter: state.cropFilter, brollSrc: state.brollSrc, brollIsImage: state.brollIsImage,
-      logoBlobUrl: state.logoBlob, dubBlobUrl: dubReady ? state.dubUrl : null, musicBlobUrl: state.musicBlob,
+      logoBlobUrl: state.logoBlob, musicBlobUrl: state.musicBlob,
     }, { onProgress: (p) => { $('#export-progress').value = Math.round((p || 0) * 100); } });
 
     const a = $('#download-btn');

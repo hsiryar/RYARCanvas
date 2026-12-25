@@ -2,7 +2,7 @@
    Caches the app shell only (same-origin). Ads and AI model files
    (cross-origin CDNs) are always network-fetched — never cached
    here, so ad scripts/CDNs keep working exactly as served. */
-const CACHE = 'ryar-clipping-v2';
+const CACHE = 'ryar-clipping-v3';
 const SHELL = [
   './',
   'index.html',
@@ -16,7 +16,6 @@ const SHELL = [
   'assets/js/analysis.js',
   'assets/js/reframe.js',
   'assets/js/export.js',
-  'assets/js/dubbing.js',
   'manifest.webmanifest',
   'assets/icons/icon.svg',
 ];
