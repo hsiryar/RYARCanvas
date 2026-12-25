@@ -294,8 +294,6 @@ p { text-wrap: pretty; }
 .phone-cta { margin-top: 12px; white-space: nowrap; }
 .hero-craft-badge { text-align: center; margin: 18px 0 0; font-size: .85rem; color: var(--text-light); }
 .hero-craft-badge a { color: var(--blue); font-weight: 600; text-decoration: none; border-bottom: 1px solid currentColor; }
-.nav-soon { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; font-size: .9rem; font-weight: 500; color: var(--text-light); cursor: default; white-space: nowrap; }
-.nav-soon-badge { font-style: normal; font-size: .68rem; font-weight: 700; letter-spacing: .02em; padding: 3px 8px; border-radius: var(--radius-pill); background: var(--surface); color: var(--text); border: 1px solid var(--line); }
 .phone-screen {
   position: relative; display: block; padding: 6px; border-radius: 30px;
   background: linear-gradient(165deg, #26324a 0%, #111b33 55%, #0b1220 100%);
@@ -904,7 +902,6 @@ window.RYAR_CONFIG =
     { "slug": "ryar-craft", "title": "RYAR Craft", "href": "./craft/", "description": "Invitation and wishing cards with animated envelopes." },
     { "slug": "ryar-clipping", "title": "RYAR Clipping", "href": "./clipping/", "description": "Turn long videos into viral 9:16 shorts, in your browser." }
   ],
-  "plugin": { "slug": "ryar-plugin", "title": "RYAR Plugin", "status": "Coming Soon" },
   "services": [
     {
       "slug": "website-development",
@@ -2192,7 +2189,6 @@ function header() {
           <button type="button" aria-haspopup="true" aria-expanded="false" id="tools-toggle">RYAR Tools ${icon('chevronDown', 14)}</button>
           <div class="nav-dropdown" role="menu" aria-label="RYAR Tools">${toolLinks}</div>
         </div>
-        <span class="nav-soon" aria-disabled="true">${esc(CONFIG.plugin.title)} <em class="nav-soon-badge">${esc(CONFIG.plugin.status)}</em></span>
         <a href="#/about">About</a>
         <a href="#/contact">Contact</a>
       </nav>
