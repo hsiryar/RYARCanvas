@@ -48,7 +48,7 @@ Set **Settings → Pages → Source** to **GitHub Actions**. The workflow checks
 
 ## RYAR tools, ads policy and URLs
 
-- **Tools list:** `window.RYAR_CONFIG.tools` in `index.html` drives the header "RYAR Tools" dropdown and the footer "RYAR Tools" column. Add future tools there only. "RYAR Plugin" is shown with a `Coming Soon` badge (`plugin` in the same config).
+- **Tools list:** `window.RYAR_CONFIG.tools` in `index.html` drives the header "RYAR Tools" dropdown and the footer "RYAR Tools" column. Add future tools there only. The site has no plugin section.
 - **Ads:** `assets/ad-policy.js` decides eligibility. RYAR Design Bench, RYAR Craft (Creator view) and RYAR Clipping always show ads, with no toggle. RYAR Craft Receiver view (`?c=...`) never shows ads. `npm test` runs `scripts/test-ads.mjs` to cover both.
 - **Clean URLs:** `/designbench/`, `/craft/`, `/clipping/`. Legacy `/ryar-clipping/`, `/ryar-craft/`, `/ryar-designbench/` use static redirect pages (GitHub Pages). `_redirects` holds real 301 rules for Netlify or Cloudflare Pages.
 - **RYAR Clipping:** the tool lives in `clipping/` (copy the whole `ryar-clipping` Drive folder there, including `assets/models/`). `npm run build` copies it into `site/`.
