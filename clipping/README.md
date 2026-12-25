@@ -84,7 +84,7 @@ They appear automatically in the editor’s B-roll dropdown. Three animated SVG 
 
 ## Honest limitations
 
-- **YouTube links:** browsers cannot download YouTube media (CORS/platform rules), so the tool detects the link and asks for the file (or a direct `.mp4` URL whose host allows CORS). File upload always works.
+- **Input:** upload a video file, or paste a direct `.mp4` / `.webm` URL whose host allows browser access (CORS). YouTube links are not supported: browsers cannot download YouTube media (platform/CORS rules).
 - **First analysis** downloads the free Whisper-tiny model (~40 MB) from Hugging Face CDN and caches it in the browser; afterwards it is instant/offline-capable. AI model files and ad scripts are never cached by `sw.js`.
 - **Export speed** depends on the visitor’s device (all rendering is local). GPU face detection falls back to CPU/centre-crop automatically.
 - Source videos without an audio track can't be transcribed (the manual-transcript fallback covers captions).
@@ -97,18 +97,3 @@ Your videos never leave the device. Analytics/ads beacons from the ad network it
 
 ---
 Built as a free RYAR Canvas tool — matches the Design Bench / Craft page design language.
-
-## AI Dubbing (client-side, no API key)
-
-Tick **AI Dubbing** in the editor, pick a language (same 63-language list as captions;
-Pakistan/India = Urdu + Hindi + Roman Urdu + Roman Hindi only), tap **Generate Dub**.
-**Urdu and Roman Urdu have no dubbing voice** (captions only, original audio kept):
-caption text is translated on-device (small Marian pair models ~106 MB, or the
-multilingual M2M100 ~630 MB fallback for rare pairs — downloaded once, cached), then
-spoken by an on-device voice (~38 MB per language, cached): Meta MMS voices
-(Xenova/mms-tts-*) for English, Arabic, Spanish, French, German, Russian, Korean,
-Portuguese, Romanian, Vietnamese, Yoruba, Hindi; Kokoro voices for Italian, Japanese,
-Chinese.
-Preview the dub in the editor; Export replaces the original voice with it (background
-music still mixes underneath). Languages without a free on-device voice are marked
-"captions only" in the dropdown and keep the original audio — nothing is faked.
