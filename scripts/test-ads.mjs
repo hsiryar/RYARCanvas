@@ -101,6 +101,7 @@ const walk = (dir) => {
 };
 walk('designbench');
 walk('craft');
+if (fs.existsSync(path.join(root, 'clipping'))) walk('clipping');
 toolFiles.push('assets/ads.js', 'assets/ad-policy.js');
 for (const file of toolFiles) {
   const text = read(file);
