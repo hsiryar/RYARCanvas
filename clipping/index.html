@@ -111,19 +111,31 @@
 
     <!-- STEP 2 : ANALYZE -->
     <section class="step card" id="step-analyze">
-      <h2>Smart clip analysis</h2>
+      <h2>Suggested clips</h2>
       <p id="suggestion-text" class="muted">—</p>
+
+      <div class="btn-row len-toggles" role="group" aria-label="Clip lengths">
+        <button type="button" class="btn btn-ghost btn-sm len-btn active" data-len="15" aria-pressed="true">15s</button>
+        <button type="button" class="btn btn-ghost btn-sm len-btn active" data-len="30" aria-pressed="true">30s</button>
+        <button type="button" class="btn btn-ghost btn-sm len-btn active" data-len="45" aria-pressed="true">45s</button>
+        <button type="button" class="btn btn-ghost btn-sm len-btn active" data-len="60" aria-pressed="true">60s</button>
+        <button type="button" id="toggle-all" class="btn btn-ghost btn-sm">Select / clear all</button>
+      </div>
       <div id="clip-list" class="clip-list"></div>
 
       <div class="field">
-        <label for="clip-count">How many clips? <strong id="clip-count-val">1</strong></label>
-        <input type="range" id="clip-count" min="1" max="1" value="1">
-        <small class="muted">Suggested for you by video length &amp; content quality. Top-scored clips are picked first.</small>
+        <button type="button" id="batch-btn" class="btn btn-primary btn-lg" disabled>⚡ Generate All Suggested Clips</button>
+        <small class="muted">Renders every checked clip one after another, each with animated captions in 9:16 HD. Each clip downloads on its own. Keep this tab open while it runs.</small>
+      </div>
+
+      <div id="batch-results" class="batch-results" hidden>
+        <h3>Ready to download</h3>
+        <ol id="batch-list" class="batch-list"></ol>
       </div>
 
       <div class="btn-row">
         <button type="button" id="back-input" class="btn btn-ghost">← Back</button>
-        <button type="button" id="to-template" class="btn btn-primary">Continue to Captions →</button>
+        <button type="button" id="to-template" class="btn btn-ghost">Customise a clip (trim &amp; captions) →</button>
       </div>
     </section>
 
@@ -275,7 +287,7 @@
   </div>
 </footer>
 
-<div id="busy" class="busy" style="display:none" aria-hidden="true"><div class="spinner"></div><span>Working… keep this tab open</span></div>
+<div id="busy" class="busy" style="display:none" aria-hidden="true"><div class="spinner"></div><span id="busy-text">Working… keep this tab open</span><button type="button" id="cancel-btn" class="btn btn-ghost btn-sm" data-no-busy="1">Cancel</button></div>
 <noscript><p style="padding:1rem;text-align:center">RYAR Clipping needs JavaScript to run the in-browser AI. Please enable it.</p></noscript>
 
 <script type="module" src="assets/js/app.js"></script>
