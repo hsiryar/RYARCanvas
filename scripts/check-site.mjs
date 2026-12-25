@@ -13,16 +13,28 @@ const retiredPath = new RegExp('/' + retired + '/', 'i');
 const home = read('index.html');
 assert(!/dastaar/i.test(home), 'Dastaar remains in the homepage');
 assert(!/rozeni/i.test(home), 'Rozeni remains on the homepage');
-for (const href of ['./commerce/', './designbench/', './craft/']) assert(home.includes(`href="${href}"`), `Homepage navigation missing ${href}`);
+for (const href of ['./commerce/', './designbench/', './craft/', './clipping/']) assert(home.includes(`href="${href}"`), `Homepage navigation or config missing ${href}`);
+assert(home.includes('id="tools-toggle"') && home.includes('aria-label="RYAR Tools"') && home.includes('RYAR Tools'), 'RYAR Tools dropdown is missing from the header');
+assert(home.includes('RYAR Plugin') && home.includes('Coming Soon'), 'RYAR Plugin status badge is missing');
 assert(!(retiredBrand.test(home) || retiredPath.test(home) || home.toLowerCase().includes('ryar' + retired)), 'Removed property remains on the homepage');
-assert(home.indexOf('href="./commerce/"') < home.indexOf('href="./designbench/"') && home.indexOf('href="./designbench/"') < home.indexOf('href="./craft/"') && home.indexOf('href="./craft/"') < home.indexOf('href="#/about"'), 'Header platform order must be RYAR Commerce, RYAR Design Bench, RYAR Craft');
+assert(home.indexOf('href="./commerce/"') < home.indexOf('id="tools-item"') && home.indexOf('id="tools-item"') < home.indexOf('class="nav-soon"') && home.indexOf('class="nav-soon"') < home.indexOf('href="#/about"'), 'Header order must be RYAR Commerce, RYAR Tools, RYAR Plugin, About');
 assert((home.match(/class="phone"/g) || []).length === 3, 'Hero must show exactly three mobile frames');
-assert(home.includes('assets/commerce-mobile.webp') && home.includes('assets/designbench-mobile.webp') && home.includes('assets/craft-mobile.webp'), 'Hero mobile preview images are missing');
+assert(home.includes('assets/commerce-mobile.webp') && home.includes('assets/designbench-mobile.webp') && home.includes('assets/clipping-mobile.svg'), 'Hero mobile preview images are missing');
+assert(!/<a class="phone"[^>]*href="\.\/craft\/"/.test(home), 'RYAR Craft must be removed from the hero cards');
+assert(home.includes('class="btn btn--primary btn--sm phone-cta" href="./clipping/">Try Clipping'), 'Clipping hero CTA is missing');
+assert(home.includes('class="hero-craft-badge"') && home.includes('href="./craft/"'), 'Craft badge link is missing in the hero');
+assert(fs.existsSync(path.join(root, 'assets', 'clipping-mobile.svg')), 'Clipping hero preview is missing');
 assert((home.match(/Live Sample/g) || []).length >= 2, 'Live Sample badge must appear on the hero frame and the portfolio card');
 assert(home.includes('"slug": "commerce"') && home.includes('"status": "Live Sample"'), 'RYAR Commerce portfolio entry is missing');
 assert(home.includes('"slug": "design-bench"') && home.includes('"slug": "ryar-craft"'), 'Remaining portfolio entries are missing');
+const toolsFooter = home.match(/<h4>RYAR Tools<\/h4>([\s\S]*?)<\/div>/)?.[1] || '';
+const configJson = home.match(/window\.RYAR_CONFIG = \s*(\{[\s\S]*?\n\});/)?.[1];
+const toolTitles = JSON.parse(configJson).tools.map((t) => t.title);
+assert(JSON.stringify(toolTitles) === JSON.stringify(['RYAR Design Bench', 'RYAR Craft', 'RYAR Clipping']), 'Central tools config must list Design Bench, Craft and Clipping');
+assert(toolsFooter.includes('CONFIG.tools.map'), 'Footer RYAR Tools section must be generated from the central tools config');
+assert(home.includes('CONFIG.tools.map') && home.includes('toolLinks'), 'Header RYAR Tools dropdown must be generated from the central tools config');
 const company = home.match(/<h4>Company<\/h4>([\s\S]*?)<\/div>/)?.[1] || '';
-assert(company.indexOf('RYAR Design Bench') < company.indexOf('RYAR Craft') && company.indexOf('RYAR Craft') < company.indexOf('Portfolio') && company.indexOf('Portfolio') < company.indexOf('About') && company.indexOf('About') < company.indexOf('Contact'), 'Footer company order does not match the reference');
+assert(!company.includes('RYAR Design Bench') && !company.includes('RYAR Craft') && company.indexOf('Portfolio') < company.indexOf('About') && company.indexOf('About') < company.indexOf('Contact'), 'Footer Company section must not duplicate the tools');
 assert(!/data-ad-slot|data-ryar-ad-slot|afders\.org|bicea\.org|arwf\.org|abscloud\.org|bauval\.org/i.test(home), 'Main site contains ad code');
 assert((home.match(/assets\/brand\.css/g) || []).length === 1, 'Homepage brand stylesheet must be linked once');
 assert(read('CNAME').trim() === 'ryarcanvas.online', 'CNAME must use ryarcanvas.online');
@@ -52,8 +64,8 @@ const craft = read('craft/index.html');
 assert(!(retiredBrand.test(craft) || retiredPath.test(craft) || craft.toLowerCase().includes('ryar' + retired)), 'Removed property remains in Craft');
 assert((craft.match(/assets\/brand\.css/g) || []).length === 1, 'Craft brand stylesheet must be linked once');
 assert(craft.includes('if (urlParams.has("c"))') && craft.includes('enterReceiverMode(encodedCard)'), 'Craft receiver routing is missing');
-assert(craft.includes('adLoader.src = "../assets/ads.js"'), 'Craft must load the shared ads only from Creator Mode');
-assert(craft.indexOf('initCreatorMode();') < craft.indexOf('adLoader.src'), 'Craft ad loader must follow Creator Mode initialization');
+assert(craft.includes('"../assets/ads.js"') && craft.includes('"../assets/ad-policy.js"'), 'Craft must load the shared ads and policy only from Creator Mode');
+assert(craft.indexOf('initCreatorMode();') < craft.indexOf('"../assets/ads.js"'), 'Craft ad loader must follow Creator Mode initialization');
 assert(craft.includes('script[data-ryar-adsterra]') && craft.includes('[data-ryar-ad-slot]'), 'Craft receiver cleanup is incomplete');
 assert((craft.match(/id="copy-link-btn"/g) || []).length === 1 && (craft.match(/id="whatsapp-share-btn"/g) || []).length === 1, 'Craft must expose exactly Copy Link and WhatsApp sharing');
 assert(!/mailto:|gmail/i.test(craft), 'Craft must not expose email sharing');
@@ -68,4 +80,21 @@ for (const file of ['favicon-16.png','favicon-32.png','favicon-64.png','favicon-
 assert(fs.existsSync(path.join(root, 'favicon.ico')), 'Root favicon is missing');
 assert(!fs.existsSync(path.join(root, 'ryar' + retired)), 'Removed property source remains in the repository');
 assert(!retiredPath.test(read('sitemap.xml') + read('robots.txt') + read('404.html')), 'Removed property remains in root routing metadata');
+// Clean URLs, legacy redirects and RYAR Clipping
+const redirects = read('_redirects');
+for (const rule of ['/ryar-clipping', '/clipping', '/craft', '/designbench']) assert(redirects.includes(rule + ' '), `301 redirect rule missing for ${rule}`);
+assert(/\/ryar-clipping\/\*\s+\/clipping\/:splat\s+301/.test(redirects), 'Legacy /ryar-clipping/* must 301 to /clipping/');
+for (const legacy of ['ryar-clipping', 'ryar-craft', 'ryar-designbench']) {
+  const page = read(path.join(legacy, 'index.html'));
+  assert(page.includes('http-equiv="refresh"') && page.includes('noindex'), `Legacy redirect page missing in ${legacy}/`);
+}
+assert(read('ryar-clipping/index.html').includes("location.replace('/clipping/'"), 'ryar-clipping must redirect to /clipping/');
+if (!fs.existsSync(path.join(root, 'clipping', 'index.html'))) {
+  console.warn('WARN: clipping/index.html is missing. Add the ryar-clipping folder from Drive to clipping/ before deploying; /clipping/ returns 404 until then.');
+} else {
+  for (const file of ['assets/js/app.js', 'assets/js/config.js', 'assets/js/ads.js', 'sw.js', 'manifest.webmanifest']) assert(fs.existsSync(path.join(root, 'clipping', file)), `RYAR Clipping file missing: ${file}`);
+  const clip = read('clipping/index.html');
+  assert(!/ryar-clipping/.test(clip.replace(/ryar-clipping-v\d/g, '')), 'RYAR Clipping must use clean /clipping paths');
+  assert(!/Enable ads|data-ryar-ad-consent/.test(clip), 'RYAR Clipping must not contain an ad toggle');
+}
 console.log('PASS: platform header order, three mobile hero frames, Live Sample labels, RYAR Commerce integration, favicon assets, cross-tool links, brand CSS, exact ads, and Craft receiver isolation.');

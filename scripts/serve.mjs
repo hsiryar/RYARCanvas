@@ -14,7 +14,7 @@ const server = http.createServer(async (req, res) => {
     const url = new URL(req.url || '/', 'http://localhost');
     let pathname = decodeURIComponent(url.pathname);
     if (pathname.includes('\0')) { res.writeHead(400); res.end('Bad request'); return; }
-    if (pathname === '/designbench' || pathname === '/craft') { res.writeHead(301, { Location: pathname + '/' + url.search }); res.end(); return; }
+    if (pathname === '/designbench' || pathname === '/craft' || pathname === '/clipping') { res.writeHead(301, { Location: pathname + '/' + url.search }); res.end(); return; }
     let file = path.resolve(base, '.' + pathname);
     if (!file.startsWith(base + path.sep) && file !== base) { res.writeHead(403); res.end('Forbidden'); return; }
     let stat;

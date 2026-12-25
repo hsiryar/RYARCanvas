@@ -1,0 +1,11 @@
+# Permanent (301) redirects for Netlify / Cloudflare Pages / similar hosts.
+# GitHub Pages ignores this file; the static redirect pages in ryar-*/ handle it there.
+/ryar-clipping      /clipping/        301
+/ryar-clipping/*    /clipping/:splat  301
+/clipping           /clipping/        301
+/ryar-craft         /craft/           301
+/ryar-craft/*       /craft/:splat     301
+/craft              /craft/           301
+/ryar-designbench   /designbench/     301
+/ryar-designbench/* /designbench/:splat 301
+/designbench        /designbench/     301

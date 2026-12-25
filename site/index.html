@@ -289,6 +289,13 @@ p { text-wrap: pretty; }
 .hero-visual { position: relative; }
 .hero-phones { display: flex; justify-content: center; align-items: flex-start; gap: clamp(8px, 1.2vw, 16px); }
 .phone { flex: 1 1 0; min-width: 0; max-width: 172px; text-decoration: none; }
+.phone-col { flex: 1 1 0; min-width: 0; max-width: 172px; display: flex; flex-direction: column; align-items: center; }
+.phone-col .phone { width: 100%; }
+.phone-cta { margin-top: 12px; white-space: nowrap; }
+.hero-craft-badge { text-align: center; margin: 18px 0 0; font-size: .85rem; color: var(--text-light); }
+.hero-craft-badge a { color: var(--blue); font-weight: 600; text-decoration: none; border-bottom: 1px solid currentColor; }
+.nav-soon { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; font-size: .9rem; font-weight: 500; color: var(--text-light); cursor: default; white-space: nowrap; }
+.nav-soon-badge { font-style: normal; font-size: .68rem; font-weight: 700; letter-spacing: .02em; padding: 3px 8px; border-radius: var(--radius-pill); background: var(--surface); color: var(--text); border: 1px solid var(--line); }
 .phone-screen {
   position: relative; display: block; padding: 6px; border-radius: 30px;
   background: linear-gradient(165deg, #26324a 0%, #111b33 55%, #0b1220 100%);
@@ -467,7 +474,7 @@ p { text-wrap: pretty; }
 /* ---------- Footer ---------- */
 .site-footer { background: var(--ink); color: rgba(255,255,255,.55); padding: 36px 0 30px; }
 .site-footer > .container { max-width: 1200px; }
-.footer-grid { display: grid; grid-template-columns: 1.53fr .97fr .97fr 1.06fr; gap: 40px; margin-bottom: 44px; }
+.footer-grid { display: grid; grid-template-columns: 1.4fr .9fr .9fr 1fr 1fr; gap: 40px; margin-bottom: 44px; }
 @media (max-width: 900px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 560px) { .footer-grid { grid-template-columns: 1fr; gap: 32px; } }
 .footer-brand svg, .footer-brand img { height: 30px; width: auto; margin-bottom: 16px; }
@@ -892,6 +899,12 @@ window.RYAR_CONFIG =
     "generalMessage": "Hi RYAR Canvas! I'd like to discuss a digital project. Could you tell me how we can get started?",
     "email": "ryarcanvas@gmail.com"
   },
+  "tools": [
+    { "slug": "design-bench", "title": "RYAR Design Bench", "href": "./designbench/", "description": "Free browser-based image and design tools." },
+    { "slug": "ryar-craft", "title": "RYAR Craft", "href": "./craft/", "description": "Invitation and wishing cards with animated envelopes." },
+    { "slug": "ryar-clipping", "title": "RYAR Clipping", "href": "./clipping/", "description": "Turn long videos into viral 9:16 shorts, in your browser." }
+  ],
+  "plugin": { "slug": "ryar-plugin", "title": "RYAR Plugin", "status": "Coming Soon" },
   "services": [
     {
       "slug": "website-development",
@@ -1394,7 +1407,7 @@ window.RYAR_CONFIG =
     ],
     [
       "Cookies, analytics, and advertising",
-      "Google Analytics 4 (measurement ID G-7D13KEC3K9) is used to measure page visits and selected interactions, such as service-page views and inquiry or external-link clicks. The analytics tag loads only after you choose Accept analytics. Rejecting at the initial prompt leaves it unloaded. Your choice is saved in this browser’s local storage and can be changed using Update analytics preferences below or Privacy preferences in the Design Bench footer or the Craft Creator Studio. If you withdraw a previous acceptance, the page reloads with analytics disabled and Google Analytics cookies are cleared where possible. Google may process technical information such as visited page URLs, browser/device details and interaction events under its own privacy terms. We do not send contact-form text or WhatsApp message contents to Google Analytics. See Google’s privacy information at https://policies.google.com/privacy. RYAR Design Bench and the RYAR Craft Creator Studio offer Adsterra advertising units, but their scripts stay unloaded unless you explicitly allow advertising in the relevant privacy choices. Adsterra or its advertising partners may use cookies or similar technologies and process technical information to deliver or measure ads under their own terms. Advertising consent is separate from analytics consent; the ads appear only in RYAR Design Bench and the RYAR Craft Creator Studio; shared Craft receiver cards never load advertising. See Adsterra’s privacy information for details."
+      "Google Analytics 4 (measurement ID G-7D13KEC3K9) is used to measure page visits and selected interactions, such as service-page views and inquiry or external-link clicks. The analytics tag loads only after you choose Accept analytics. Rejecting at the initial prompt leaves it unloaded. Your choice is saved in this browser’s local storage and can be changed using Update analytics preferences below or Privacy preferences in the Design Bench footer or the Craft Creator Studio. If you withdraw a previous acceptance, the page reloads with analytics disabled and Google Analytics cookies are cleared where possible. Google may process technical information such as visited page URLs, browser/device details and interaction events under its own privacy terms. We do not send contact-form text or WhatsApp message contents to Google Analytics. See Google’s privacy information at https://policies.google.com/privacy. RYAR Design Bench, the RYAR Craft Creator Studio and RYAR Clipping show Adsterra advertising units while you use them; there is no opt-out switch inside those tools. The ad scripts are loaded by those tool pages only. Adsterra or its advertising partners may use cookies or similar technologies and process technical information to deliver or measure ads under their own terms. The ads appear only in RYAR Design Bench, the RYAR Craft Creator Studio and RYAR Clipping; opened or shared Craft receiver cards never load advertising. See Adsterra’s privacy information for details."
     ],
     [
       "Retention and your choices",
@@ -2155,6 +2168,7 @@ const btn = (href, label, variant = 'btn btn--primary', external = false, iconNa
 
 /* ---------------- Header / Footer ---------------- */
 function header() {
+  const toolLinks = CONFIG.tools.map((t) => `<a href="${esc(t.href)}" role="menuitem"><span><b>${esc(t.title)}</b><span>${esc(t.description)}</span></span></a>`).join('');
   const services = CONFIG.services.map((s) => `
     <a href="#/services/${s.slug}" role="menuitem">
       <span class="dd-icon">${icon(s.icon, 19)}</span>
@@ -2174,8 +2188,11 @@ function header() {
         </div>
         <a href="#/portfolio">Portfolio</a>
         <a href="./commerce/">RYAR Commerce</a>
-        <a href="./designbench/">RYAR Design Bench</a>
-        <a href="./craft/">RYAR Craft</a>
+        <div class="nav-item" id="tools-item">
+          <button type="button" aria-haspopup="true" aria-expanded="false" id="tools-toggle">RYAR Tools ${icon('chevronDown', 14)}</button>
+          <div class="nav-dropdown" role="menu" aria-label="RYAR Tools">${toolLinks}</div>
+        </div>
+        <span class="nav-soon" aria-disabled="true">${esc(CONFIG.plugin.title)} <em class="nav-soon-badge">${esc(CONFIG.plugin.status)}</em></span>
         <a href="#/about">About</a>
         <a href="#/contact">Contact</a>
       </nav>
@@ -2205,9 +2222,11 @@ function footer() {
           ${CONFIG.services.map((s) => `<a href="#/services/${s.slug}">${esc(s.shortTitle)}</a>`).join('')}
         </div>
         <div class="footer-col">
+          <h4>RYAR Tools</h4>
+          ${CONFIG.tools.map((t) => `<a href="${esc(t.href)}">${esc(t.title)}</a>`).join('')}
+        </div>
+        <div class="footer-col">
           <h4>Company</h4>
-          <a href="./designbench/">RYAR Design Bench</a>
-          <a href="./craft/">RYAR Craft</a>
           <a href="#/portfolio">Portfolio</a>
           <a href="#/about">About</a>
           <a href="#/contact">Contact</a>
@@ -2319,13 +2338,17 @@ function home() {
               </span>
               <span class="phone-label">RYAR Design Bench</span>
             </a>
-            <a class="phone" href="./craft/" aria-label="Open RYAR Craft">
-              <span class="phone-screen">
-                <img src="assets/craft-mobile.webp" alt="RYAR Craft mobile preview" loading="eager">
-              </span>
-              <span class="phone-label">RYAR Craft</span>
-            </a>
+            <div class="phone-col">
+              <a class="phone" href="./clipping/" aria-label="Open RYAR Clipping">
+                <span class="phone-screen">
+                  <img src="assets/clipping-mobile.svg" alt="RYAR Clipping mobile preview" loading="eager">
+                </span>
+                <span class="phone-label">RYAR Clipping</span>
+              </a>
+              <a class="btn btn--primary btn--sm phone-cta" href="./clipping/">Try Clipping</a>
+            </div>
           </div>
+          <p class="hero-craft-badge">New tool &amp; more: <a href="./craft/">RYAR Craft &rarr;</a></p>
         </div>
       </div>
     </div>
@@ -2531,8 +2554,9 @@ function render() {
 function closeMenus() {
   const nav = document.getElementById('main-nav');
   if (nav) nav.classList.remove('is-open');
-  const item = document.getElementById('services-item');
-  if (item) {
+  for (const id of ['services-item', 'tools-item']) {
+    const item = document.getElementById(id);
+    if (!item) continue;
     item.classList.remove('is-open');
     const t = item.querySelector('button');
     if (t) t.setAttribute('aria-expanded', 'false');
@@ -2643,6 +2667,22 @@ function wireChrome() {
       const open = nav.classList.toggle('is-open');
       navToggle.setAttribute('aria-expanded', String(open));
       navToggle.innerHTML = open ? icon('close', 20) : icon('menu', 20);
+    });
+  }
+
+  const toolsItem = document.getElementById('tools-item');
+  const toolsToggle = document.getElementById('tools-toggle');
+  if (toolsItem && toolsToggle) {
+    toolsToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = toolsItem.classList.toggle('is-open');
+      toolsToggle.setAttribute('aria-expanded', String(open));
+    });
+    document.addEventListener('click', (e) => {
+      if (!toolsItem.contains(e.target)) {
+        toolsItem.classList.remove('is-open');
+        toolsToggle.setAttribute('aria-expanded', 'false');
+      }
     });
   }
 
