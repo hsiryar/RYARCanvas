@@ -1,15 +1,17 @@
 {
-  "name": "RYAR Clipping — Long Video to Viral Shorts",
+  "name": "RYAR Clipping — Video to Viral Shorts",
   "short_name": "RYAR Clipping",
   "description": "Free in-browser AI clip maker: long video to 9:16 shorts with auto captions, viral score and HD export.",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#f4f5fb",
   "theme_color": "#6d28d9",
   "icons": [
-    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "assets/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ]
 }
