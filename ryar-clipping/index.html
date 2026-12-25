@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RYAR Clipping — Free AI Video to Shorts Clip Maker | 100% In-Browser</title>
+<meta name="description" content="Turn long videos into viral 9:16 shorts, reels and TikToks. Auto captions, AI dubbing in 60+ languages, face-tracking reframe, viral score and HD export — free, private, right in your browser. No uploads, no signup, no watermark fees.">
+<meta name="theme-color" content="#6d28d9">
+<meta property="og:title" content="RYAR Clipping — Long Video to Viral Shorts, Free">
+<meta property="og:description" content="Smart clips, auto captions (English, Urdu, Hindi, Roman Urdu), face-centre reframe and HD 9:16 export. 100% private & in-browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ryarcanvas.online/clipping/">
+<link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<!-- ============ HEADER ============ -->
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="./" aria-label="RYAR Clipping home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="30" height="30"><rect x="2" y="6" width="11" height="20" rx="3"/><rect x="19" y="2" width="11" height="28" rx="3" opacity=".65"/><path d="M6 14l3 2-3 2zM23 13l3 3-3 3z" fill="#fff"/></svg>
+      </span>
+      <span class="brand-name">RYAR <b>Clipping</b></span>
+    </a>
+    <nav class="header-nav" aria-label="Tools">
+      <a href="#tool">Clip Maker</a>
+      <a href="#features">Features</a>
+      <a href="#faq">FAQ</a>
+      <span class="nav-badge">Free Tool</span>
+    </nav>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="container">
+    <div class="badges" role="list">
+      <span class="badge" role="listitem">🔒 No file uploads</span>
+      <span class="badge" role="listitem">⚡ 100% Private &amp; In-Browser</span>
+      <span class="badge" role="listitem">✓ No Signup Required</span>
+      <span class="badge" role="listitem">🆓 Completely Free</span>
+    </div>
+    <h1>Turn Long Videos into <span class="grad-text">Viral Shorts</span></h1>
+    <p class="hero-sub">Drop any video and get ready-to-post 9:16 clips for YouTube Shorts, Instagram Reels and TikTok — with auto captions, AI dubbing in 60+ languages, face-tracking reframe, viral scoring and HD export. Everything runs on your device.</p>
+
+    <!-- Top ads: exactly one size is visible per screen (CSS) -->
+    <div class="ad-slot ad-top-desktop" data-ad-slot="top-desktop" aria-label="Advertisement"></div>
+    <div class="ad-slot ad-top-tablet"  data-ad-slot="top-tablet"  aria-label="Advertisement"></div>
+    <div class="ad-slot ad-top-mobile"  data-ad-slot="top-mobile"  aria-label="Advertisement"></div>
+  </div>
+</section>
+
+<!-- ============ TOOL ============ -->
+<main class="container layout" id="tool">
+  <div class="main-col">
+
+    <nav class="step-nav" aria-label="Progress">
+      <button type="button" data-step="input" class="active">1 · Upload</button>
+      <button type="button" data-step="analyze">2 · Smart Clips</button>
+      <button type="button" data-step="template">3 · Captions</button>
+      <button type="button" data-step="editor">4 · Edit &amp; Export</button>
+    </nav>
+
+    <p id="status-msg" class="status" role="status" aria-live="polite"></p>
+
+    <!-- STEP 1 : INPUT -->
+    <section class="step card" id="step-input">
+      <h2>Upload your long video</h2>
+      <p class="muted">MP4, WebM, MOV, MKV — podcasts, interviews, lectures, streams. Your file never leaves your device.</p>
+
+      <label id="drop-zone" for="file-input">
+        <span class="drop-icon" aria-hidden="true">🎬</span>
+        <strong>Drag &amp; drop your video here</strong>
+        <span>or tap to browse (mobile supported)</span>
+        <input type="file" id="file-input" accept="video/*" hidden>
+      </label>
+      <p id="meta-info" class="meta-info muted">No video selected yet.</p>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="lang-select">Caption language</label>
+          <select id="lang-select"></select>
+          <small class="muted">63 languages — English, Urdu, Hindi, Roman Urdu, Roman Hindi, Arabic, Spanish, Russian, Chinese and more. Pick this <b>before</b> analysing.</small>
+        </div>
+        <div class="field">
+          <label>YouTube link?</label>
+          <div class="row">
+            <input type="url" id="yt-input" placeholder="https://www.youtube.com/watch?v=…" inputmode="url">
+            <button type="button" id="yt-btn" class="btn btn-ghost">Check</button>
+          </div>
+          <small id="yt-note" class="muted"></small>
+        </div>
+      </div>
+
+      <div id="direct-url-row" class="field" style="display:none">
+        <label for="direct-url-input">Direct video URL (.mp4 / .webm)</label>
+        <div class="row">
+          <input type="url" id="direct-url-input" placeholder="https://example.com/video.mp4" inputmode="url">
+          <button type="button" id="direct-url-btn" class="btn btn-ghost">Load URL</button>
+        </div>
+        <small class="muted">Works only if the host allows browser/CORS access. Uploading the file always works.</small>
+      </div>
+
+      <div class="field">
+        <button type="button" id="manual-toggle" class="btn btn-link">No clear audio? Paste a transcript manually →</button>
+      </div>
+      <div id="manual-row" style="display:none">
+        <label for="manual-transcript">Video transcript</label>
+        <textarea id="manual-transcript" rows="5" placeholder="Paste the spoken words here — clips will be built from it…"></textarea>
+      </div>
+
+      <progress id="analyze-progress" value="0" max="100"></progress>
+      <button type="button" id="analyze-btn" class="btn btn-primary btn-lg" disabled>✨ Analyse with AI — Find Viral Clips</button>
+      <small class="muted">First run downloads the free Whisper model (~40 MB, cached automatically). No server, no API key.</small>
+    </section>
+
+    <!-- STEP 2 : ANALYZE -->
+    <section class="step card" id="step-analyze">
+      <h2>Smart clip analysis</h2>
+      <p id="suggestion-text" class="muted">—</p>
+      <div id="clip-list" class="clip-list"></div>
+
+      <div class="field">
+        <label for="clip-count">How many clips? <strong id="clip-count-val">1</strong></label>
+        <input type="range" id="clip-count" min="1" max="1" value="1">
+        <small class="muted">Suggested for you by video length &amp; content quality. Top-scored clips are picked first.</small>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" id="back-input" class="btn btn-ghost">← Back</button>
+        <button type="button" id="to-template" class="btn btn-primary">Continue to Captions →</button>
+      </div>
+    </section>
+
+    <!-- Native ad -->
+    <div class="ad-slot ad-native" data-ad-slot="incontent-native" aria-label="Advertisement"></div>
+
+    <!-- STEP 3 : TEMPLATE -->
+    <section class="step card" id="step-template">
+      <h2>Pick a caption template</h2>
+      <p class="muted">Bold, karaoke-style captions like Bayaan / Samsam — with automatic emojis. The style is burned into your export.</p>
+      <div id="template-grid" class="template-grid"></div>
+      <div class="btn-row">
+        <button type="button" id="back-analyze" class="btn btn-ghost">← Back</button>
+        <button type="button" id="to-editor" class="btn btn-primary">Open Editor →</button>
+      </div>
+    </section>
+
+    <!-- STEP 4 : EDITOR + EXPORT -->
+    <section class="step card" id="step-editor">
+      <h2>Trim, fix captions &amp; export HD</h2>
+
+      <div class="editor-grid">
+        <div class="phone-wrap">
+          <div class="phone">
+            <video id="editor-video" controls playsinline muted preload="metadata"></video>
+            <div id="editor-preview-caption" class="preview-slot"></div>
+          </div>
+          <p class="muted center">Live 9:16 preview</p>
+        </div>
+
+        <div class="editor-controls">
+          <div class="field">
+            <label for="clip-picker">Clip</label>
+            <select id="clip-picker"></select>
+          </div>
+
+          <div class="field">
+            <label>Trim — <span id="trim-label">0s – 0s</span></label>
+            <label class="mini" for="trim-start">Start</label>
+            <input type="range" id="trim-start" min="0" max="600" value="0">
+            <label class="mini" for="trim-end">End</label>
+            <input type="range" id="trim-end" min="1" max="600" value="30">
+          </div>
+
+          <div class="field">
+            <label for="caption-edit">Caption text (fix spelling here)</label>
+            <textarea id="caption-edit" rows="4" placeholder="Your captions will appear here…"></textarea>
+          </div>
+
+          <div class="dub-box">
+            <label class="check-row" for="dub-enabled">
+              <input type="checkbox" id="dub-enabled">
+              <span>🎙️ <b>AI Dubbing</b> — replace the voice with a dubbed one</span>
+            </label>
+            <div id="dub-controls" style="display:none">
+              <div class="field">
+                <label for="dub-lang">Dub audio language</label>
+                <select id="dub-lang"></select>
+                <small class="muted">Your video can be in any language — captions are translated on-device and re-voiced. First dub downloads the translation model (small pair models ~106 MB, or the big multilingual one ~630 MB for rare pairs) and the voice (~38 MB); both are cached afterwards. Languages marked “captions only” have no free on-device voice yet, so the original audio is kept.</small>
+              </div>
+              <button type="button" id="dub-generate" class="btn btn-primary">🎙️ Generate Dub</button>
+              <progress id="dub-progress" value="0" max="100"></progress>
+              <div class="field">
+                <label for="dub-text">Translated text (will be spoken)</label>
+                <textarea id="dub-text" rows="3" readonly placeholder="Translation appears here…"></textarea>
+              </div>
+              <audio id="dub-preview-audio" controls style="display:none"></audio>
+              <p id="dub-note" class="muted"></p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="broll-select">Dynamic B-roll background</label>
+              <select id="broll-select"></select>
+              <small class="muted">Free bundled scenes / your own clips. Blurred behind the vertical video.</small>
+            </div>
+            <div class="field">
+              <label for="handle-input">@ Handle / watermark text</label>
+              <input type="text" id="handle-input" placeholder="@yourchannel">
+            </div>
+            <div class="field">
+              <label for="logo-input">Logo / watermark image</label>
+              <input type="file" id="logo-input" accept="image/*">
+            </div>
+            <div class="field">
+              <label for="music-input">Background music (optional)</label>
+              <input type="file" id="music-input" accept="audio/*">
+            </div>
+          </div>
+
+          <div class="score-box">
+            <span>Viral Score</span>
+            <strong id="viral-score">—/100</strong>
+            <small class="muted">Rule-based score: hook, pace, emotion, length &amp; position.</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="meta-box">
+        <h3>Ready-to-post metadata</h3>
+        <label for="meta-title">Title</label>
+        <input type="text" id="meta-title" readonly>
+        <label for="meta-desc">Description</label>
+        <textarea id="meta-desc" rows="3" readonly></textarea>
+        <label for="meta-hash">Hashtags</label>
+        <input type="text" id="meta-hash" readonly>
+        <small class="muted">Tap a field and copy — then post anywhere you like (Shorts / Reels / TikTok).</small>
+      </div>
+
+      <progress id="export-progress" value="0" max="100"></progress>
+      <div class="btn-row">
+        <button type="button" id="back-template" class="btn btn-ghost">← Back</button>
+        <button type="button" id="export-btn" class="btn btn-primary btn-lg">🎬 Export HD 9:16 MP4</button>
+      </div>
+
+      <div id="download-row" class="download-row" style="display:none">
+        <a id="download-btn" class="btn btn-primary btn-lg" href="#" download>⬇ Download your clip</a>
+        <button type="button" id="back-editor" class="btn btn-ghost">Back to editor</button>
+        <p class="muted">1080×1920 · burned captions · face-centred reframe. Post it anywhere.</p>
+      </div>
+    </section>
+
+    <!-- In-content ad -->
+    <div class="ad-slot ad-incontent" data-ad-slot="incontent" aria-label="Advertisement"></div>
+  </div>
+
+  <!-- Sidebar ads (desktop only) -->
+  <aside class="sidebar">
+    <div class="ad-slot ad-sidebar-tall" data-ad-slot="sidebar-tall" aria-label="Advertisement"></div>
+    <div class="ad-slot ad-sidebar-box" data-ad-slot="sidebar-box" aria-label="Advertisement"></div>
+  </aside>
+</main>
+
+<!-- ============ FEATURES ============ -->
+<section class="container" id="features">
+  <h2 class="section-title">Why creators use RYAR Clipping</h2>
+  <div class="feature-grid">
+    <article class="feature-card"><span>🧠</span><h3>Smart AI Clip Detection</h3><p>Whisper speech-to-text runs 100% in your browser, finds the strongest moments and suggests how many clips your video length deserves.</p></article>
+    <article class="feature-card"><span>🔥</span><h3>Viral Score</h3><p>Every clip gets a rule-based score from hook strength, speaking pace, emotion, ideal length and position — so you post the best moments first.</p></article>
+    <article class="feature-card"><span>💬</span><h3>Bold Auto Captions</h3><p>Bayaan/Samsam-style templates with karaoke word highlight and auto-emojis. 63 languages including English, Urdu, Hindi, Roman Urdu and Roman Hindi.</p></article>
+    <article class="feature-card"><span>🎙️</span><h3>AI Dubbing</h3><p>Pick a dub language and your captions are translated on-device, then re-voiced with an AI voice — Urdu voice included and bundled offline. No API key and no per-minute fees, ever.</p></article>
+    <article class="feature-card"><span>🎯</span><h3>Face-Tracking Reframe</h3><p>MediaPipe face detection keeps the speaker centred while a landscape video becomes vertical 9:16 — no stretched faces.</p></article>
+    <article class="feature-card"><span>✂️</span><h3>Full Editor</h3><p>Trim precisely, fix caption spelling, add your logo, @handle, background music and dynamic B-roll backgrounds.</p></article>
+    <article class="feature-card"><span>📱</span><h3>Every Device</h3><p>Phone, tablet, laptop or desktop — fully responsive, installable as a PWA, and everything works offline after first load.</p></article>
+  </div>
+</section>
+
+<!-- ============ HOW ============ -->
+<section class="container">
+  <h2 class="section-title">How it works</h2>
+  <ol class="how-grid">
+    <li><b>1</b><h3>Upload</h3><p>Drop your long video. Nothing is uploaded to any server — processing is 100% on-device.</p></li>
+    <li><b>2</b><h3>Analyse</h3><p>AI transcribes the speech, detects clips and scores each moment for viral potential.</p></li>
+    <li><b>3</b><h3>Style</h3><p>Choose a caption template, trim, fix words, add branding, logo, music — and optionally dub the voice into another language.</p></li>
+    <li><b>4</b><h3>Export &amp; Post</h3><p>Download crisp 1080×1920 MP4 with ready-made title, description and hashtags. Post anywhere.</p></li>
+  </ol>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="container" id="faq">
+  <h2 class="section-title">Frequently asked questions</h2>
+  <div class="faq-list">
+    <details><summary>Is it really free?</summary><p>Yes. RYAR Clipping runs entirely in your browser with free open-source tools (Whisper, ffmpeg.wasm, MediaPipe). No account, no credits, no watermark fees, no API costs passed on to you.</p></details>
+    <details><summary>Are my videos uploaded anywhere?</summary><p>No. Your file is processed locally with WebAssembly/WebGPU. Close the tab and everything is gone. That is why it is marked “No file uploads · 100% Private &amp; In-Browser”.</p></details>
+    <details><summary>Which languages are supported?</summary><p>Whisper understands 90+ languages. Caption templates shine for English, Urdu, Hindi and Roman Urdu (Urdu script is auto-romanised). Auto-emojis work for all three scripts.</p></details>
+    <details><summary>How does AI dubbing work?</summary><p>Tick “AI Dubbing”, choose a language and tap Generate Dub. Your (edited) caption text is translated inside your browser and then spoken by an on-device AI voice; preview it right there, and Export uses the dubbed voice instead of the original (background music still mixes underneath). First use downloads small AI models once — a translation model (~106 MB for common pairs, or one ~630 MB multilingual model for rare pairs) and a voice (~38 MB per language) — then everything is cached and works offline. The Urdu voice is bundled with this page itself. Languages marked “captions only” do not have a free on-device voice yet, so their original audio is kept — nothing is faked.</p></details>
+    <details><summary>Why can’t it fetch my YouTube link directly?</summary><p>Browsers cannot download YouTube media files (platform restrictions/CORS), and no free legal browser API exists for it. Download the video file once, then drop it here — or paste a direct .mp4 URL from a host that allows access.</p></details>
+    <details><summary>How long does exporting take?</summary><p>Rendering happens on your device, so speed depends on your phone/laptop and clip length. 30–60 second HD clips typically take under a minute on modern devices.</p></details>
+    <details><summary>Can I post to TikTok / Reels / Shorts automatically?</summary><p>RYAR Clipping deliberately does not auto-post. You download the finished clip plus copy-ready title, description and hashtags, then post it yourself — full control, no account linking, no risk to your channels.</p></details>
+    <details><summary>Does it work on mobile?</summary><p>Yes — mobile, tablet, laptop and desktop. Toads · 100% Private &amp; In-Browser · No Signup Required.</p>
+    <p class="muted">Made for creators: podcasters, teachers, streamers and businesses turning long videos into shorts, reels and TikToks.</p>
+  </div>
+</footer>
+
+<div id="busy" class="busy" style="display:none" aria-hidden="true"><div class="spinner"></div><span>Working… keep this tab open</span></div>
+<noscript><p style="padding:1rem;text-align:center">RYAR Clipping needs JavaScript to run the in-browser AI. Please enable it.</p></noscript>
+
+<script type="module" src="assets/js/app.js"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"RYAR Clipping","applicationCategory":"MultimediaApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free in-browser AI clip maker: long video to 9:16 shorts with auto captions, viral score and HD export."}
+</script>
+</body>
+</html>
+y":"MultimediaApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free in-browser AI clip maker: long video to 9:16 shorts with auto captions, viral score and HD export."}
+</script>
+</body>
+</html>
